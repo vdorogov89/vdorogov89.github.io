@@ -180,13 +180,14 @@ ol.src{margin:4px 0 0; padding-left:20px; font-size:12.5px; color:var(--muted);}
     <label class="f">Смесь<select id="mix">
       <option value="1|">Стандартная: 1 ккал/мл</option>
       <option value="1.5|">Высококалорийная: 1,5 ккал/мл</option>
+      <option value="pep">Пептамен АФ (Нестле): 1,52 ккал/мл, пептидная</option>
       <option value="c">Своя — ввести</option>
     </select></label>
     <div class="row" id="mixC" style="margin-top:10px;display:none">
       <label class="f">ккал в 1 мл<input type="number" id="mixK" inputmode="decimal" step="0.1"></label>
       <label class="f">Белок, г в 100 мл<input type="number" id="mixP" inputmode="decimal" step="0.1"></label>
     </div>
-    <p class="muted">Для белка выберите «Своя» и введите данные с этикетки. Список смесей отделения будет добавлен.</p>
+    <p class="muted">Для стандартных смесей белок не считается — выберите смесь отделения или «Своя» и введите данные с этикетки.</p>
     <div class="row" style="margin-top:10px">
       <label class="f">Часов в сутки<input type="number" id="hrs" inputmode="numeric" placeholder="24"></label>
       <label class="f">Выход на цель за<select id="ramp"><option value="4">4 дня</option><option value="5" selected>5 дней</option><option value="6">6 дней</option><option value="7">7 дней</option></select></label>
@@ -232,6 +233,7 @@ ol.src{margin:4px 0 0; padding-left:20px; font-size:12.5px; color:var(--muted);}
       <li>Singer P. et al. ESPEN practical and partially revised guideline: Clinical nutrition in the intensive care unit. Clin Nutr 2023;42:1671–1689 — энергия и белок в реанимации, остаточный объём, прокинетики, гипофосфатемия возобновления питания.</li>
       <li>Российская ассоциация геронтологов и гериатров и соавт. Клинические рекомендации «Недостаточность питания (мальнутриция) у пациентов пожилого и старческого возраста», 2020 — энергия, белок, зонд и гастростома, деменция, дисфагия, возобновление питания.</li>
       <li>Kondrup J. et al. Nutritional risk screening (NRS 2002). Clin Nutr 2003;22:321–336 — шкала нутриционного риска.</li>
+      <li>Пептамен АФ (Нестле Хелс Сайенс): этикетка флакона 500 мл (поставка для России) и карта продукта Nestlé Health Science UK, 2024 — энергия, белок, вода, электролиты, осмолярность, хранение.</li>
     </ol>
   </div>
   <p class="copy">© 2026 Василий Дорогов, врач-невролог. Все права защищены. Копирование, переработка и распространение без письменного разрешения автора запрещены.</p>
@@ -311,7 +313,10 @@ function route(){const sit=v('sit'),sw=v('swal'),dur=+v('dur'),L=[];let cls='inf
 function renderRoute(){const R=route();$('routeOut').innerHTML=box(R.cls,R.t,R.L)}
 
 /* ---------- расчёт ---------- */
+const MIXES={pep:{k:1.52,p:9.4,w:78,na:5.6,kk:6.9,ph:1.9,mgm:1.2,osm:425,name:'Пептамен АФ (Нестле)',
+  notes:['Пептидная смесь: гидролизованный белок молочной сыворотки; 52% жиров — среднецепочечные триглицериды; лактоза меньше 0,3 г на 100 мл','Энергия: белки 25%, жиры 38%, углеводы 37%; осмолярность 425 мОсм/л','С осторожностью при аллергии на белки коровьего молока','Как единственный источник питания — 1000–1500 мл в сутки; для зонда, возможен приём внутрь','Перед использованием взболтать; вскрытый флакон — не более 24 часов в холодильнике при 2–4 °C; перелитую смесь использовать в течение 6 часов; лекарства в смесь не добавлять']}};
 function mix(){const m=v('mix');$('mixC').style.display=m==='c'?'grid':'none';
+  if(MIXES[m])return MIXES[m];
   if(m==='c'){const k=v('mixK'),p=v('mixP');return ok(k)&&k>0?{k,p:ok(p)?p:null,name:`смесь ${f1(k)} ккал/мл`}:null}
   const k=Number(m.split('|')[0]);return {k,p:null,name:k===1?'стандартная смесь 1 ккал/мл':'высококалорийная смесь 1,5 ккал/мл'}}
 function plan(){const p=pat(),M=MODES[v('mode')];
@@ -326,10 +331,12 @@ function renderPlan(){const P=plan(),M=MODES[v('mode')];
   $('goalOut').innerHTML=`<p class="muted">Рекомендованный диапазон: ${fr(M[0],M[1])} ккал/кг, белок ${fr(M[3],M[4],1)} г/кг${v('mode')==='old'?' (при воспалении 1,2–1,5, при тяжёлой болезни до 2,0)':''}${v('mode').startsWith('icu')?'. Без непрямой калориметрии — 20–25 ккал/кг':''}${v('mode')==='ward'?'. При индексе массы тела больше 25 может понадобиться меньше':''}.</p>`;
   if(!P){$('planOut').innerHTML=box('info','',[],'<p>Нужен вес на вкладке «Риск».</p>');return}
   const ml=k=>P.mx?k/P.mx.k:null;
-  let h=box('info','Полная потребность',[`Энергия: <b>${f0(P.target)} ккал/сут</b>${P.icu1?' (70% от '+f0(P.p.wt*P.kk)+')':''}`,P.prot?`Белок: <b>${f0(P.prot)} г/сут</b>`+(P.mx&&P.mx.p?` — смесь даст ${f0(ml(P.target)*P.mx.p/100)} г`:''):'',`Жидкость: ${f0(P.p.wt*30)}–${f0(P.p.wt*35)} мл/сут с учётом смеси, промывок и инфузий`,
+  let h=box('info','Полная потребность',[`Энергия: <b>${f0(P.target)} ккал/сут</b>${P.icu1?' (70% от '+f0(P.p.wt*P.kk)+')':''}`,P.prot?`Белок: <b>${f0(P.prot)} г/сут</b>`+(P.mx&&P.mx.p?(()=>{const g=ml(P.target)*P.mx.p/100,d=g-P.prot;return ` — смесь даст ${f0(g)} г`+(Math.abs(d)>=0.2*P.prot?(d>0?`, на ${f0(d)} г больше цели`:`, на ${f0(-d)} г меньше цели — добавить белковый модуль или выбрать смесь с большей долей белка`):'')})():''):'',`Жидкость: ${f0(P.p.wt*30)}–${f0(P.p.wt*35)} мл/сут с учётом смеси, промывок и инфузий`,
     P.mx?`${P.mx.name}: <b>${f0(ml(P.target))} мл/сут</b> = <span class="dose">${f0(ml(P.target)/P.hrs)} мл/ч</span> за ${P.hrs} ${pl(P.hrs,'час','часа','часов')}`:'Выберите смесь'].filter(Boolean));
-  if(P.days.length){h+=`<div class="card"><h2>Наращивание при риске рефидинга</h2><table class="dt"><tr><th>День</th><th>ккал/сут</th><th>мл/сут</th><th>мл/ч</th></tr>`+
-      P.days.map((k,i)=>`<tr class="${i===0?'hit':''}"><td>${i+1}</td><td>${f0(k)}</td><td>${P.mx?f0(ml(k)):'—'}</td><td>${P.mx?f0(ml(k)/P.hrs):'—'}</td></tr>`).join('')+
+  if(P.mx&&P.mx.w){const V=ml(P.target),c=x=>f1(V*x/100);
+    h+=box('','Что даёт смесь в этом объёме',[`Вода: ${f0(V*P.mx.w/100)} мл — остальное до ${f0(P.p.wt*30)}–${f0(P.p.wt*35)} мл/сут добрать промывками и инфузиями`,`Натрий ${c(P.mx.na)} ммоль, калий ${c(P.mx.kk)} ммоль, фосфат ${c(P.mx.ph)} ммоль, магний ${c(P.mx.mgm)} ммоль в сутки — учитывать при восполнении электролитов`,...P.mx.notes],'<p class="muted">Состав — по этикетке флакона и карте продукта Нестле; при смене поставки сверьте.</p>')}
+  if(P.days.length){h+=`<div class="card"><h2>Наращивание при риске рефидинга</h2><table class="dt"><tr><th>День</th><th>ккал/сут</th><th>мл/сут</th><th>мл/ч</th>${P.mx&&P.mx.p?'<th>белок, г</th>':''}</tr>`+
+      P.days.map((k,i)=>`<tr class="${i===0?'hit':''}"><td>${i+1}</td><td>${f0(k)}</td><td>${P.mx?f0(ml(k)):'—'}</td><td>${P.mx?f0(ml(k)/P.hrs):'—'}</td>${P.mx&&P.mx.p?`<td>${f0(ml(k)*P.mx.p/100)}</td>`:''}</tr>`).join('')+
       `</table><p class="muted">Старт ${P.R.extreme?5:10} ккал/кг и полная потребность к ${P.days.length}-му дню — по NICE. Равные шаги между ними — расчёт приложения: NICE темп по дням не расписывает. Наращивать, только если фосфор, калий и магний в норме.</p></div>`}
   $('planOut').innerHTML=h}
 

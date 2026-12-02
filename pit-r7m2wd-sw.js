@@ -1,4 +1,4 @@
-const CACHE='pit-r7m2wd-v1';
+const CACHE='pit-r7m2wd-v2';
 const CORE=['/pit-r7m2wd.html','/pit-r7m2wd.webmanifest','/pit-icon-192.png','/pit-icon-512.png','/pit-apple-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('pit-r7m2wd-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
