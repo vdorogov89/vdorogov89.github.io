@@ -1,4 +1,4 @@
-const CACHE='opp-k3x9vb-v1';
+const CACHE='opp-k3x9vb-v2';
 const CORE=['/opp-k3x9vb.html','/opp-k3x9vb.webmanifest','/opp-icon-192.png','/opp-icon-512.png','/opp-apple-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('opp-k3x9vb-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()));});
