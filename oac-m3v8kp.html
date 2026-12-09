@@ -261,6 +261,21 @@ table.oh{width:100%; border-collapse:collapse; font-size:14px;} table.oh td{padd
     </div>
     <div id="crcl"></div>
   </div>
+  <div id="vteoff"></div>
+  <div class="card" id="c_vte">
+    <h2>Профилактика тромбоза глубоких вен: шкала Padua</h2>
+    <p class="muted">Шкала Padua — риск венозного тромбоза у госпитализированного пациента. 4 балла и больше — высокий риск, нужна профилактика. Возраст и ишемический инсульт учитываются автоматически.</p>
+    <label class="chk"><input type="checkbox" id="imm"><span>Сниженная подвижность — постельный режим 3 суток и больше (3 балла)<small>Не ходит самостоятельно, только до туалета с помощью или в пределах кровати</small></span></label>
+    <label class="chk"><input type="checkbox" id="p_ca"><span>Активный рак (3 балла)<small>Метастазы или химиотерапия, лучевая терапия за последние 6 месяцев</small></span></label>
+    <label class="chk"><input type="checkbox" id="p_vte"><span>Тромбоз глубоких вен или тромбоэмболия лёгочной артерии в анамнезе (3 балла)<small>Кроме тромбоза поверхностных вен</small></span></label>
+    <label class="chk"><input type="checkbox" id="p_thr"><span>Известная тромбофилия (3 балла)<small>Дефицит антитромбина, протеинов C или S, мутация фактора V Лейден или протромбина, антифосфолипидный синдром</small></span></label>
+    <label class="chk"><input type="checkbox" id="p_sur"><span>Травма или операция за последний месяц (2 балла)</span></label>
+    <label class="chk"><input type="checkbox" id="p_hf"><span>Сердечная или дыхательная недостаточность (1 балл)</span></label>
+    <label class="chk"><input type="checkbox" id="p_inf"><span>Острая инфекция или ревматологическое заболевание (1 балл)</span></label>
+    <label class="chk"><input type="checkbox" id="p_ob"><span>Ожирение — индекс массы тела 30 и больше (1 балл)</span></label>
+    <label class="chk"><input type="checkbox" id="p_hor"><span>Гормональная терапия — заместительная или контрацепция (1 балл)</span></label>
+    <div id="vte"></div>
+  </div>
   <div class="card" id="c_lim">
     <h2>Ограничения</h2>
     <label class="chk"><input type="checkbox" id="aki"><span>Острое почечное повреждение — креатинин меняется<small>Формула Кокрофта — Голта в этой ситуации недостоверна</small></span></label>
@@ -277,21 +292,6 @@ table.oh{width:100%; border-collapse:collapse; font-size:14px;} table.oh td{padd
     <label class="chk"><input type="checkbox" id="cog"><span>Когнитивные нарушения, нет контроля приёма</span></label>
   </div>
   <div id="drug"></div>
-  <div id="vteoff"></div>
-  <div class="card" id="c_vte">
-    <h2>Профилактика тромбоза глубоких вен: шкала Padua</h2>
-    <p class="muted">Шкала Padua — риск венозного тромбоза у госпитализированного пациента. 4 балла и больше — высокий риск, нужна профилактика. Возраст и ишемический инсульт учитываются автоматически.</p>
-    <label class="chk"><input type="checkbox" id="imm"><span>Сниженная подвижность — постельный режим 3 суток и больше (3 балла)<small>Не ходит самостоятельно, только до туалета с помощью или в пределах кровати</small></span></label>
-    <label class="chk"><input type="checkbox" id="p_ca"><span>Активный рак (3 балла)<small>Метастазы или химиотерапия, лучевая терапия за последние 6 месяцев</small></span></label>
-    <label class="chk"><input type="checkbox" id="p_vte"><span>Тромбоз глубоких вен или тромбоэмболия лёгочной артерии в анамнезе (3 балла)<small>Кроме тромбоза поверхностных вен</small></span></label>
-    <label class="chk"><input type="checkbox" id="p_thr"><span>Известная тромбофилия (3 балла)<small>Дефицит антитромбина, протеинов C или S, мутация фактора V Лейден или протромбина, антифосфолипидный синдром</small></span></label>
-    <label class="chk"><input type="checkbox" id="p_sur"><span>Травма или операция за последний месяц (2 балла)</span></label>
-    <label class="chk"><input type="checkbox" id="p_hf"><span>Сердечная или дыхательная недостаточность (1 балл)</span></label>
-    <label class="chk"><input type="checkbox" id="p_inf"><span>Острая инфекция или ревматологическое заболевание (1 балл)</span></label>
-    <label class="chk"><input type="checkbox" id="p_ob"><span>Ожирение — индекс массы тела 30 и больше (1 балл)</span></label>
-    <label class="chk"><input type="checkbox" id="p_hor"><span>Гормональная терапия — заместительная или контрацепция (1 балл)</span></label>
-    <div id="vte"></div>
-  </div>
   <div class="card" id="c_op">
     <h2>Предстоит операция</h2>
     <div class="seg" data-k="op"><button data-v="0">нет</button><button data-v="lo">низкий риск кровотечения (например, каротидное стентирование)</button><button data-v="hi">высокий риск (например, каротидная эндартерэктомия)</button></div>
@@ -378,7 +378,7 @@ function pick(){const no=noDoac(),k=crcl(),a=num('age'),w=num('wt'),c=num('cr');
  if(no.length){const mech=ST.mech;return{drug:'Варфарин',dose:'по МНО (международному нормализованному отношению): целевое '+(mech?'2,5–3,5 (механический протез; зависит от типа и позиции)':'2,0–3,0'),why:'Прямые оральные антикоагулянты не подходят: '+no.join('; ')+'.',alt:''}}
  const crit=[a>=80,w!=null&&w<=60,c!=null&&c>=133].filter(Boolean).length;
  let apx='5 мг 2 раза в сутки',apxW='';if(k!=null&&k<30){apx='2,5 мг 2 раза в сутки';apxW='клиренс 15–29 мл/мин'}else if(crit>=2){apx='2,5 мг 2 раза в сутки';apxW='2 из 3 критериев: возраст 80 лет и старше, масса 60 кг и меньше, креатинин 133 мкмоль/л и выше'}
- const riv=k==null?'20 мг 1 раз в сутки с едой (15 мг при клиренсе 15–49 мл/мин)':(k<50?'15 мг 1 раз в сутки с едой':'20 мг 1 раз в сутки с едой');
+ const riv=k==null?'20 мг 1 раз в сутки с едой (15 мг при клиренсе 15–49 мл/мин)':(k<15?'не применяется (клиренс меньше 15 мл/мин)':k<50?'15 мг 1 раз в сутки с едой (сниженная доза: клиренс '+k+' мл/мин, меньше 50)':'20 мг 1 раз в сутки с едой');
  let dab;if(k!=null&&k<30)dab='противопоказан (клиренс меньше 30 мл/мин)';else if(a>=80||ST.vera)dab='110 мг 2 раза в сутки';else if(k!=null&&k<50)dab='110 мг 2 раза в сутки (клинические рекомендации РФ 2020: при клиренсе 30–50 мл/мин)';else if(a>=75||ST.gib)dab='150 или 110 мг 2 раза в сутки — рассмотреть снижение';else dab='150 мг 2 раза в сутки';
  const notes=[];if(ST.aki)notes.push('острое почечное повреждение — прямые оральные антикоагулянты только после стабилизации креатинина; до этого, если антикоагуляция нужна срочно, — нефракционированный гепарин внутривенно');if(ST.plt50)notes.push('тромбоциты 20–50 × 10⁹/л — с осторожностью, рассмотреть половинную дозу');if(ST.cpb)notes.push('печёночная недостаточность класса B — ривароксабан противопоказан');if(ST.azol)notes.push('системные кетоконазол, итраконазол, ритонавир повышают концентрацию прямых антикоагулянтов — избегать сочетания');if(ST.cog)notes.push('когнитивные нарушения — контроль приёма родственниками, таблетница с напоминанием');if(ST.lvt)notes.push('при тромбе левого желудочка предпочтителен варфарин');
  return{drug:'Апиксабан',dose:apx+(apxW?' (сниженная доза: '+apxW+')':' — полная доза; снижать только по критериям'),why:'Прямые оральные антикоагулянты предпочтительнее варфарина; апиксабан в обзоре и наблюдательных данных — с наименьшим риском внутричерепных кровоизлияний.',alt:`Альтернативы: ривароксабан ${ST.cpb?'— противопоказан':riv}; дабигатран ${dab}.`,notes}}
@@ -524,7 +524,7 @@ function renderSDH(){const pos=ST.h_ct==='pos',at=hAT();$('h_ctw').style.display
  const d=ST.h_drug;$('h_lastw').style.display=(d==='war'||d==='xa'||d==='dab')?'':'none';$('h_inrw').style.display=d==='war'?'':'none';$('h_lastl').style.display=d==='war'?'none':'';
  const S=sdhScreen();$('hscr').innerHTML=S&&S.h?box(S.c,S.h,S.b):(S?'<p class="muted">Отметьте препарат, факторы риска и клинику.</p>':'');
  const T=sdhTri();$('hout').innerHTML=triBox(T)+recBox();
- ['c_lim','c_op'].forEach(x=>$(x).style.display='none');$('c_vte').style.display=pos?'':'none';$('vteoff').innerHTML='';
+ $('c_op').style.display='none';$('c_lim').style.display=pos&&isAF()?'':'none';$('c_vte').style.display=pos?'':'none';$('vteoff').innerHTML='';
  {const V=sdhVte();$('vte').innerHTML=pos?box(V.hi?'warn':'ok',V.hi?'Высокий риск венозного тромбоза':'Низкий риск венозного тромбоза',V.t):''}
  const k=crcl();$('crcl').innerHTML=k==null?'<p class="muted">Заполните возраст, массу и креатинин — нужны для доз реверсии и профилактики, сроков действия препарата и выбора антикоагулянта.</p>':box(k<15?'bad':k<30?'warn':k<50?'info':'ok','Клиренс креатинина: '+k+' мл/мин','Формула Кокрофта — Голта.');
  const rv=sdhRev(),rs=sdhRes(),afOn=isAF()&&!(!at&&chads().lvl==='lo');
@@ -640,7 +640,7 @@ function summary(){if(SDH())return sdhSummary();if(DIS())return dissSummary();co
  const o=opText();if(o)R.push(o);
  if(p.drug!=='Варфарин')R.push('Доза полная, если нет критериев для снижения. Не снижать «на всякий случай»: сниженная доза хуже защищает от повторного инсульта.');
  return L.join('\n')+'\nРекомендации:\n'+R.map((x,i)=>(i+1)+'. '+x).join('\n')}
-function render(){{const off=!DIS()&&(ST.dvt||ST.ev==='cvt');$('c_vte').style.display=off?'none':'';$('vteoff').innerHTML=off?box('info','Профилактика тромбоза глубоких вен не нужна',ST.ev==='cvt'?'Пациент получает лечебную дозу гепарина по поводу тромбоза церебральных вен.':'Пациент получает лечебную дозу по поводу венозной тромбоэмболии. До её начала — перемежающаяся пневматическая компрессия; на ногу с тромбозом вен не накладывать.'):''}document.querySelectorAll('.mnote').forEach(n=>{const sid=n.closest('section').id,own=sid==='s4'?'dis':sid==='s5'?'sdh':'st';n.innerHTML=ST.mode===own?'':'⚠ Сейчас «Препарат» и «Сводка» считаются для '+({dis:'диссекции',sdh:'субдуральной гематомы'}[ST.mode]||'инсульта')+'. Изменение любого поля на этой вкладке переключит расчёт сюда.'});document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',ST[g.dataset.k]===b.dataset.v)));$('c_lim').style.display=SDH()?'none':'';if(SDH()){renderSDH();return}
+function render(){{const off=!DIS()&&(ST.dvt||ST.ev==='cvt');$('c_vte').style.display=off?'none':'';$('vteoff').innerHTML=off?box('info','Профилактика тромбоза глубоких вен не нужна',ST.ev==='cvt'?'Пациент получает лечебную дозу гепарина по поводу тромбоза церебральных вен.':'Пациент получает лечебную дозу по поводу венозной тромбоэмболии. До её начала — перемежающаяся пневматическая компрессия; на ногу с тромбозом вен не накладывать.'):''}document.querySelectorAll('.mnote').forEach(n=>{const sid=n.closest('section').id,own=sid==='s4'?'dis':sid==='s5'?'sdh':'st';n.innerHTML=ST.mode===own?'':'⚠ Сейчас «Препарат» и «Сводка» считаются для '+({dis:'диссекции',sdh:'субдуральной гематомы'}[ST.mode]||'инсульта')+'. Изменение любого поля на этой вкладке переключит расчёт сюда.'});document.querySelectorAll('.seg').forEach(g=>g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',ST[g.dataset.k]===b.dataset.v)));$('c_lim').style.display='';if(SDH()){renderSDH();return}
  $('c_op').style.display=DIS()?'none':'';
  if(DIS()){$('d_szw').style.display=ST.dpr==='is'?'':'none';$('l_sah').style.display=ST.dloc==='ic'?'':'none';
   const k=crcl();$('crcl').innerHTML=k==null?'<p class="muted">Заполните возраст, массу и креатинин — посчитается клиренс по Кокрофту — Голту.</p>':box(k<15?'bad':k<30?'warn':k<50?'info':'ok','Клиренс креатинина: '+k+' мл/мин','Формула Кокрофта — Голта.');
