@@ -1,0 +1,31 @@
+{
+ "id": "/fam-m6r4kt.html",
+ "name": "Семейный дневник здоровья",
+ "short_name": "Дневник здоровья",
+ "lang": "ru",
+ "start_url": "/fam-m6r4kt.html",
+ "scope": "/fam-m6r4kt",
+ "display": "standalone",
+ "background_color": "#f7f6f3",
+ "theme_color": "#0f766e",
+ "icons": [
+  {
+   "src": "/fam-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/fam-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/fam-icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
