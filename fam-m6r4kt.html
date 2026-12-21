@@ -1,0 +1,3498 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+  <meta name="theme-color" id="metaTheme" content="#0f766e">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Дневник здоровья">
+  <title>Семейный дневник здоровья</title>
+  <link rel="manifest" href="fam-m6r4kt.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="fam-icon-192.png">
+  <link rel="apple-touch-icon" href="fam-apple-icon.png">
+  <style>
+    :root {
+      --bg: #f6f5f1;
+      --card: #ffffff;
+      --card-soft: #faf9f6;
+      --ink: #17202a;
+      --ink-soft: #475569;
+      --muted: #6b7280;
+      --line: #e5e7eb;
+      --line-soft: #f0efe9;
+
+      /* Dynamic profile theme (defaults to Татьяна) */
+      --accent: #0f766e;
+      --accent-2: #14b8a6;
+      --accent-soft: #eefbf8;
+      --accent-line: #a7f3d0;
+      --accent-shadow: rgba(15, 118, 110, 0.22);
+
+      /* Category palette */
+      --cat-orvi: #2563eb;
+      --cat-orvi-bg: #eff6ff;
+      --cat-gi: #d97706;
+      --cat-gi-bg: #fffbeb;
+      --cat-head: #7c3aed;
+      --cat-head-bg: #f5f3ff;
+      --cat-ent: #e11d48;
+      --cat-ent-bg: #fff1f2;
+      --cat-other: #0d9488;
+      --cat-other-bg: #f0fdfa;
+
+      --ok: #059669;
+      --ok-bg: #ecfdf5;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --bad: #dc2626;
+      --bad-bg: #fef2f2;
+
+      --radius: 18px;
+      --shadow: 0 2px 12px rgba(15, 23, 42, 0.045);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body[data-profile="tanya"] {
+      --accent: #0f766e; --accent-2: #14b8a6; --accent-soft: #eefbf8; --accent-line: #99f6e4; --accent-shadow: rgba(15, 118, 110, 0.22);
+    }
+    body[data-profile="misha"] {
+      --accent: #1d4ed8; --accent-2: #3b82f6; --accent-soft: #eff6ff; --accent-line: #bfdbfe; --accent-shadow: rgba(29, 78, 216, 0.22);
+    }
+    body[data-profile="vera"] {
+      --accent: #be185d; --accent-2: #ec4899; --accent-soft: #fdf2f8; --accent-line: #fbcfe8; --accent-shadow: rgba(190, 24, 93, 0.22);
+    }
+    body[data-profile="family"] {
+      --accent: #334155; --accent-2: #475569; --accent-soft: #f1f5f9; --accent-line: #cbd5e1; --accent-shadow: rgba(51, 65, 85, 0.20);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html, body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea, select { font-family: inherit; }
+
+    /* Sticky Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
+      padding: calc(10px + var(--safe-top)) 14px 10px;
+    }
+    .header-inner { max-width: 680px; margin: 0 auto; }
+    .header-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      margin-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-icon {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 3px 9px var(--accent-shadow);
+      flex-shrink: 0; transition: background 0.25s ease;
+    }
+    .brand-icon svg { width: 22px; height: 22px; }
+    .brand-title { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; margin: 0; line-height: 1.15; }
+    .brand-sub { font-size: 11.5px; color: var(--muted); margin: 2px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .header-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent-line); border-radius: 999px;
+      padding: 5px 10px; font-size: 11.5px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; flex-shrink: 0;
+    }
+
+    /* Profile Switcher */
+    .profile-bar {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      background: #eeece6; padding: 4px; border-radius: 14px;
+    }
+    .prof-btn {
+      position: relative; border: 0; background: transparent; color: var(--ink-soft);
+      padding: 7px 4px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px;
+      transition: all 0.16s ease; min-height: 36px;
+    }
+    .prof-btn .pdot {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+    }
+    .prof-btn.active {
+      background: #ffffff; color: var(--ink);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.09);
+    }
+    .prof-btn .active-ping {
+      position: absolute; top: 4px; right: 5px;
+      width: 6px; height: 6px; border-radius: 50%;
+      background: #f59e0b; box-shadow: 0 0 0 2px #fff;
+      display: none;
+    }
+    .prof-btn.has-recent .active-ping { display: block; }
+
+    /* Demo Banner */
+    .demo-bar {
+      max-width: 680px; margin: 10px auto 0; padding: 0 14px;
+    }
+    .demo-bar[hidden] { display: none; }
+    .demo-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: linear-gradient(120deg, #fef3c7, #fde68a);
+      border: 1px solid #f59e0b; border-radius: 14px; padding: 9px 13px;
+      font-size: 12.5px; color: #78350f;
+    }
+    .demo-pill strong { font-weight: 750; }
+    .demo-pill button {
+      border: 0; background: #78350f; color: #fff; border-radius: 999px;
+      padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+
+    /* Main Layout */
+    .main-wrap {
+      max-width: 680px; margin: 0 auto;
+      padding: 12px 14px calc(92px + var(--safe-bottom));
+    }
+
+    /* Install Banner */
+    .install-card {
+      background: linear-gradient(135deg, var(--accent-soft), #ffffff);
+      border: 1px solid var(--accent-line); border-radius: var(--radius);
+      padding: 13px 14px; margin-bottom: 12px;
+      display: flex; gap: 12px; align-items: flex-start;
+    }
+    .install-card[hidden] { display: none; }
+    .install-card img { width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0,0,0,0.1); }
+    .install-card p { margin: 0 0 6px; font-size: 13px; color: var(--ink-soft); }
+    .install-card p:last-child { margin-bottom: 0; }
+    .install-card strong { color: var(--ink); }
+    .install-close {
+      margin-left: auto; border: 0; background: transparent; color: var(--muted);
+      font-size: 20px; line-height: 1; padding: 2px 4px; cursor: pointer;
+    }
+
+    /* Cards & Typography */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+    .card-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      margin-bottom: 10px;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: -0.01em; color: var(--ink); }
+    .card-sub { font-size: 12.5px; color: var(--muted); margin: -6px 0 10px; }
+
+    .section-panel { display: none; animation: fadeIn 0.18s ease; }
+    .section-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+    .pill-mini {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Alerts & Banners */
+    .banner {
+      border-radius: 14px; padding: 11px 13px; font-size: 13px;
+      display: flex; gap: 10px; align-items: flex-start; margin-bottom: 12px;
+      border: 1px solid transparent;
+    }
+    .banner-accent { background: var(--accent-soft); border-color: var(--accent-line); color: var(--ink); }
+    .banner-warn { background: var(--warn-bg); border-color: #fde68a; color: #78350f; }
+    .banner-bad { background: var(--bad-bg); border-color: #fecaca; color: #991b1b; }
+    .banner-ok { background: var(--ok-bg); border-color: #a7f3d0; color: #065f46; }
+    .banner-icon { font-size: 17px; line-height: 1.2; flex-shrink: 0; }
+
+    /* Form Controls */
+    .field { margin-bottom: 16px; min-width: 0; }
+    .field:last-child { margin-bottom: 0; }
+    .flabel {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+      font-size: 13.5px; font-weight: 750; color: var(--ink); margin-bottom: 8px;
+    }
+    .flabel small { font-weight: 500; font-size: 11.8px; color: var(--muted); }
+    .group-lbl {
+      font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+      color: var(--muted); margin: 11px 0 6px;
+    }
+    .group-lbl:first-child { margin-top: 0; }
+
+    .input, textarea.input {
+      width: 100%; padding: 11px 13px; border-radius: 12px;
+      border: 1px solid var(--line); background: var(--card-soft);
+      color: var(--ink); font-size: 15px; transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .input:focus { outline: none; border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+    input[type="date"].input {
+      -webkit-appearance: none; appearance: none; display: block;
+      min-width: 0; max-width: 100%; min-height: 45px; text-align: left;
+    }
+    input[type="date"]::-webkit-date-and-time-value { text-align: left; margin: 0; }
+
+    .date-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .date-row input[type="date"] { flex: 1; min-width: 150px; }
+    .quick-date-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+      border-radius: 11px; padding: 10px 12px; font-size: 13px; font-weight: 650;
+      cursor: pointer; min-height: 44px;
+    }
+    .quick-date-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    /* Severity Selector (1-5) */
+    .sev-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .sev-btn {
+      border: 1.5px solid var(--line); background: #fff; border-radius: 14px;
+      padding: 9px 4px 8px; cursor: pointer; text-align: center;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      transition: all 0.14s ease;
+    }
+    .sev-btn .sev-num { font-size: 16px; font-weight: 800; line-height: 1; }
+    .sev-btn .sev-face { font-size: 18px; line-height: 1; }
+    .sev-btn .sev-txt { font-size: 10.2px; font-weight: 650; color: var(--muted); line-height: 1.15; }
+    .sev-btn.active { border-width: 2px; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(15,23,42,0.08); }
+    .sev-btn[data-sev="1"].active { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .sev-btn[data-sev="2"].active { background: #f0fdf4; border-color: #84cc16; color: #3f6212; }
+    .sev-btn[data-sev="3"].active { background: #fffbeb; border-color: #f59e0b; color: #92400e; }
+    .sev-btn[data-sev="4"].active { background: #fff7ed; border-color: #f97316; color: #9a3412; }
+    .sev-btn[data-sev="5"].active { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+    .sev-btn.active .sev-txt { color: inherit; }
+
+    /* Category Pills */
+    .cat-grid { display: flex; flex-wrap: wrap; gap: 7px; }
+    .cat-btn {
+      border: 1.5px solid var(--line); background: #fff; color: var(--ink-soft);
+      border-radius: 13px; padding: 9px 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.14s ease; min-height: 40px;
+    }
+    .cat-btn .cdot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .cat-btn.active { color: #fff; border-color: transparent; box-shadow: 0 3px 8px rgba(15,23,42,0.14); }
+    .cat-btn[data-cat="orvi"].active { background: var(--cat-orvi); }
+    .cat-btn[data-cat="gi"].active { background: var(--cat-gi); }
+    .cat-btn[data-cat="head"].active { background: var(--cat-head); }
+    .cat-btn[data-cat="ent"].active { background: var(--cat-ent); }
+    .cat-btn[data-cat="other"].active { background: var(--cat-other); }
+    .cat-btn.active .cdot { background: rgba(255,255,255,0.9) !important; }
+
+    /* Chips */
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chips-scroll {
+      display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 6px;
+      scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+      border-radius: 999px; padding: 7px 12px; font-size: 12.8px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: all 0.12s ease; white-space: nowrap; min-height: 35px;
+    }
+    .chip:active { transform: scale(0.97); }
+    .chip.active {
+      background: var(--accent); color: #fff; border-color: var(--accent);
+      box-shadow: 0 2px 6px var(--accent-shadow);
+    }
+    .chip-soft.active {
+      background: var(--accent-soft); color: var(--accent); border-color: var(--accent);
+      box-shadow: none; font-weight: 700;
+    }
+    .chip-add {
+      border-style: dashed; border-color: #cbd5e1; background: var(--card-soft); color: var(--accent);
+    }
+
+    /* Temperature row */
+    .temp-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .temp-input-wrap {
+      display: inline-flex; align-items: center; gap: 4px;
+      border: 1px solid var(--line); background: var(--card-soft);
+      border-radius: 999px; padding: 0 11px; height: 36px;
+    }
+    .temp-input-wrap input {
+      border: 0; background: transparent; width: 48px; font-size: 14px; font-weight: 700;
+      color: var(--ink); text-align: center; padding: 0;
+    }
+    .temp-input-wrap input:focus { outline: none; }
+    .temp-input-wrap span { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+    /* Custom inline adder */
+    .inline-add { display: flex; gap: 6px; margin-top: 8px; }
+    .inline-add[hidden] { display: none; }
+    .inline-add input { flex: 1; padding: 9px 12px; font-size: 14px; }
+
+    /* Effect picker */
+    .effect-box {
+      margin-top: 12px; padding: 11px 12px; border-radius: 13px;
+      background: var(--card-soft); border: 1px solid var(--line);
+    }
+    .effect-box[hidden] { display: none; }
+    .effect-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+    .eff-btn {
+      border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+      border-radius: 10px; padding: 8px 4px; font-size: 12px; font-weight: 700;
+      cursor: pointer; text-align: center;
+    }
+    .eff-btn[data-eff="yes"].active { background: #ecfdf5; border-color: #10b981; color: #047857; }
+    .eff-btn[data-eff="partly"].active { background: #fffbeb; border-color: #f59e0b; color: #b45309; }
+    .eff-btn[data-eff="no"].active { background: #fef2f2; border-color: #ef4444; color: #b91c1c; }
+    .eff-btn[data-eff="unclear"].active { background: #f1f5f9; border-color: #64748b; color: #334155; }
+
+    /* Buttons */
+    .btn {
+      border: 0; border-radius: 14px; padding: 13px 18px;
+      font-size: 14.5px; font-weight: 750; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-2), var(--accent));
+      color: #fff; box-shadow: 0 4px 12px var(--accent-shadow);
+    }
+    .btn-outline {
+      background: #fff; color: var(--ink); border: 1px solid var(--line);
+    }
+    .btn-soft {
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line);
+    }
+    .btn-danger {
+      background: #fff; color: var(--bad); border: 1px solid #fecaca;
+    }
+    .btn-sm { padding: 8px 13px; font-size: 13px; border-radius: 11px; }
+    .btn-full { width: 100%; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* KPI Grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 12px; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      padding: 12px 13px; box-shadow: var(--shadow);
+    }
+    .kpi-val { font-size: 24px; font-weight: 850; letter-spacing: -0.02em; line-height: 1.1; color: var(--ink); }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-val.ok { color: var(--ok); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 3px; font-weight: 600; }
+    .kpi-hint { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+
+    /* Insights list */
+    .insight-item {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 11px; border-radius: 13px; background: var(--card-soft);
+      border: 1px solid var(--line-soft); margin-bottom: 8px; font-size: 13px; color: var(--ink-soft);
+    }
+    .insight-item:last-child { margin-bottom: 0; }
+    .insight-item strong { color: var(--ink); }
+    .insight-ico {
+      width: 28px; height: 28px; border-radius: 9px; background: #fff;
+      border: 1px solid var(--line); display: flex; align-items: center; justify-content: center;
+      font-size: 15px; flex-shrink: 0;
+    }
+
+    /* Heatmap ("Ковёр здоровья") */
+    .hm-scroll {
+      overflow-x: auto; padding-bottom: 6px; -webkit-overflow-scrolling: touch;
+    }
+    .hm-wrap { display: inline-flex; gap: 6px; align-items: flex-start; min-width: 100%; }
+    .hm-dows {
+      display: grid; grid-template-rows: 18px repeat(7, 17px); gap: 3px;
+      font-size: 10px; color: var(--muted); font-weight: 600; padding-right: 2px;
+      position: sticky; left: 0; background: #fff; z-index: 2;
+    }
+    .hm-dows span { display: flex; align-items: center; height: 17px; }
+    .hm-grid { display: flex; gap: 3px; }
+    .hm-col { display: grid; grid-template-rows: 18px repeat(7, 17px); gap: 3px; }
+    .hm-mon { font-size: 10px; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: visible; line-height: 18px; }
+    .hm-cell {
+      width: 17px; height: 17px; border-radius: 5px;
+      background: #efeee9; border: 1px solid transparent;
+      cursor: pointer; position: relative; padding: 0;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .hm-cell:active { transform: scale(0.88); }
+    .hm-cell.empty-pad { background: transparent; pointer-events: none; }
+    .hm-cell.future { background: transparent; border: 1px dashed #e5e7eb; pointer-events: none; }
+    .hm-cell.dimmed { opacity: 0.16; }
+    .hm-cell.today { box-shadow: 0 0 0 1.5px var(--ink); }
+    .hm-cell.cycle-day { outline: 1.5px solid #f472b6; outline-offset: -1px; }
+    .hm-cell .hm-med {
+      position: absolute; right: 2px; bottom: 2px;
+      width: 4px; height: 4px; border-radius: 50%; background: rgba(255,255,255,0.92);
+    }
+    .hm-cell .hm-fev {
+      position: absolute; left: 2px; top: 2px;
+      width: 4px; height: 4px; border-radius: 50%; background: #fde047;
+    }
+    .hm-legend {
+      display: flex; flex-wrap: wrap; gap: 8px 12px; margin-top: 8px;
+      padding-top: 8px; border-top: 1px solid var(--line-soft);
+      font-size: 11.2px; color: var(--muted);
+    }
+    .hm-legend span { display: inline-flex; align-items: center; gap: 4px; }
+    .hm-sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+    /* Episode Waves */
+    .ep-gap {
+      display: flex; align-items: center; gap: 8px; margin: 6px 0;
+      font-size: 11.5px; color: var(--ok); font-weight: 700;
+    }
+    .ep-gap::before, .ep-gap::after { content: ""; flex: 1; height: 1px; background: #d1fae5; }
+    .ep-card {
+      border: 1px solid var(--line); border-radius: 15px; padding: 11px 12px;
+      background: #fff; cursor: pointer; transition: border-color 0.15s ease;
+      margin-bottom: 6px;
+    }
+    .ep-card:active { background: var(--card-soft); }
+    .ep-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ep-title { font-size: 13.5px; font-weight: 750; color: var(--ink); display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .ep-dates { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .ep-wave {
+      display: flex; align-items: flex-end; gap: 4px; height: 30px; margin: 8px 0 6px;
+    }
+    .ep-bar {
+      flex: 1; max-width: 34px; border-radius: 6px 6px 3px 3px; position: relative;
+      min-height: 6px; transition: height 0.2s ease;
+    }
+    .ep-bar span {
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      font-size: 9.5px; font-weight: 800; color: rgba(255,255,255,0.92);
+    }
+    .ep-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+    .ep-tag {
+      font-size: 11px; padding: 2px 7px; border-radius: 999px;
+      background: var(--card-soft); border: 1px solid var(--line); color: var(--ink-soft);
+    }
+
+    /* Segmented Tabs inside Cards */
+    .seg-row {
+      display: flex; gap: 4px; background: #eeece6; padding: 3px; border-radius: 11px;
+      margin-bottom: 12px;
+    }
+    .seg-btn {
+      flex: 1; border: 0; background: transparent; color: var(--ink-soft);
+      padding: 7px 6px; border-radius: 8px; font-size: 12.2px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .seg-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(15,23,42,0.08); }
+
+    /* Correlation Lens */
+    .corr-box {
+      display: grid; grid-template-columns: 1fr; gap: 10px;
+    }
+    .corr-col {
+      background: var(--card-soft); border: 1px solid var(--line-soft);
+      border-radius: 14px; padding: 11px 12px;
+    }
+    .corr-col-h { font-size: 11.5px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 8px; }
+    .bar-row {
+      display: grid; grid-template-columns: minmax(90px, 130px) 1fr auto; gap: 8px;
+      align-items: center; font-size: 12.5px; margin-bottom: 7px;
+    }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-lbl { color: var(--ink); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { height: 9px; border-radius: 99px; background: #e8e6df; overflow: hidden; display: flex; }
+    .bar-fill { height: 100%; border-radius: 99px; }
+    .bar-val { text-align: right; font-weight: 750; font-size: 11.8px; color: var(--ink-soft); white-space: nowrap; }
+
+    /* SVG Charts */
+    .svg-box { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .svg-box svg { display: block; width: 100%; height: auto; }
+    .chart-tip {
+      margin-top: 8px; padding: 8px 11px; border-radius: 11px;
+      background: var(--card-soft); border: 1px solid var(--line);
+      font-size: 12.5px; color: var(--ink-soft); min-height: 36px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    /* Medication Effectiveness */
+    .med-eff-row { margin-bottom: 10px; }
+    .med-eff-row:last-child { margin-bottom: 0; }
+    .med-eff-top { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+    .med-eff-top strong { color: var(--ink); font-weight: 700; }
+    .med-eff-top span { color: var(--muted); font-size: 12px; }
+    .med-stack { height: 10px; border-radius: 99px; background: #eeece6; overflow: hidden; display: flex; gap: 1px; }
+    .ms-yes { background: #10b981; }
+    .ms-part { background: #f59e0b; }
+    .ms-no { background: #ef4444; }
+    .ms-unk { background: #94a3b8; }
+
+    /* Family Synchronous Timeline */
+    .fam-lane-outer { display: flex; align-items: stretch; }
+    .fam-lane-names {
+      flex: none; width: 74px; position: relative; background: #fff; z-index: 2;
+      border-right: 1px solid var(--line-soft);
+    }
+    .fam-lane-name {
+      position: absolute; left: 0; right: 4px; transform: translateY(-50%);
+      display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 750; color: var(--ink);
+    }
+    .fam-lane-name i { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .fam-lane-scroll { flex: 1; min-width: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 6px; }
+    .chain-card {
+      padding: 11px 12px; border-radius: 14px; background: var(--card-soft);
+      border: 1px solid var(--line); margin-bottom: 8px;
+    }
+    .chain-card:last-child { margin-bottom: 0; }
+    .chain-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; }
+    .chain-node {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: #fff; border: 1.5px solid var(--line); cursor: pointer;
+    }
+    .chain-arrow { font-size: 11.5px; font-weight: 750; color: var(--muted); }
+
+    /* Journal Entry List */
+    .entry-item {
+      border: 1px solid var(--line); border-radius: 15px; padding: 12px 13px;
+      background: #fff; margin-bottom: 9px;
+      border-left: 4px solid var(--accent);
+    }
+    .entry-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; }
+    .entry-date { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .entry-meta { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; }
+    .entry-actions { display: flex; gap: 6px; margin-top: 9px; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--line);
+      padding: 6px 8px calc(6px + var(--safe-bottom));
+    }
+    .bottom-nav[hidden] { display: none; }
+    .bottom-nav-inner {
+      max-width: 680px; margin: 0 auto;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .nav-btn {
+      border: 0; background: transparent; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 3px; padding: 6px 4px; border-radius: 12px; cursor: pointer;
+      font-size: 11px; font-weight: 700; transition: all 0.14s ease;
+    }
+    .nav-btn svg { width: 21px; height: 21px; stroke-width: 2; }
+    .nav-btn.active { color: var(--accent); background: var(--accent-soft); }
+
+    /* Modal Bottom Sheet */
+    .sheet-backdrop {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.48); backdrop-filter: blur(3px);
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .sheet-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%; max-width: 680px; max-height: 88vh;
+      background: #fff; border-radius: 22px 22px 0 0;
+      display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 -10px 36px rgba(15, 23, 42, 0.22);
+      animation: slideUp 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes slideUp { from { transform: translateY(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+    .sheet-head {
+      padding: 14px 16px 11px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .sheet-body { padding: 14px 16px calc(18px + var(--safe-bottom)); overflow-y: auto; }
+    .sheet-close {
+      border: 0; background: var(--card-soft); color: var(--ink-soft);
+      width: 32px; height: 32px; border-radius: 50%; font-size: 18px; cursor: pointer;
+    }
+
+    /* Toggle Switch */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 0; cursor: pointer;
+    }
+    .switch-row input {
+      -webkit-appearance: none; appearance: none; width: 42px; height: 24px;
+      border-radius: 99px; background: #cbd5e1; position: relative; transition: 0.2s; flex-shrink: 0; cursor: pointer;
+    }
+    .switch-row input::after {
+      content: ""; position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: 0.2s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .switch-row input:checked { background: var(--accent); }
+    .switch-row input:checked::after { left: 21px; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 26px 16px;
+    }
+    .empty-ico { font-size: 42px; margin-bottom: 8px; }
+    .empty-state h3 { margin: 0 0 6px; font-size: 17px; }
+    .empty-state p { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%); background: #1e293b; color: #fff;
+      padding: 10px 18px; border-radius: 999px; font-size: 13.5px; font-weight: 600;
+      z-index: 95; box-shadow: 0 6px 20px rgba(15,23,42,0.25); white-space: nowrap;
+      max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+    }
+    .toast[hidden] { display: none; }
+
+    /* Doctor summary & Print */
+    .doc-row { padding: 8px 0; border-bottom: 1px solid var(--line-soft); font-size: 13px; color: var(--ink-soft); }
+    .doc-row:last-child { border-bottom: 0; }
+    .doc-lbl { font-size: 11.5px; font-weight: 750; color: var(--accent); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 3px; }
+    .doc-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+    .doc-table th, .doc-table td { border: 1px solid var(--line); padding: 6px 7px; text-align: left; vertical-align: top; }
+    .doc-table th { background: var(--card-soft); color: var(--ink); font-weight: 700; }
+
+    #printArea { display: none; }
+    @media print {
+      body { background: #fff; color: #000; }
+      body > *:not(#printArea) { display: none !important; }
+      #printArea { display: block !important; font: 10.5pt/1.42 Arial, sans-serif; color: #000; }
+      #printArea h1 { font: bold 15pt Arial; margin: 0 0 4pt; }
+      #printArea h2 { font: bold 11.5pt Arial; margin: 12pt 0 5pt; }
+      #printArea table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+      #printArea th, #printArea td { border: 1px solid #999; padding: 3.5pt 5pt; text-align: left; vertical-align: top; }
+      #printArea th { background: #eee; }
+      @page { margin: 13mm; }
+    }
+
+    @media (min-width: 540px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+      .corr-box { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body data-profile="tanya">
+
+  <!-- Sticky Top Header -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 26.2C16 26.2 6.5 20.1 6.5 12.8C6.5 9.3 9.2 6.8 12.3 6.8C14.1 6.8 15.4 7.7 16 8.9C16.6 7.7 17.9 6.8 19.7 6.8C22.8 6.8 25.5 9.3 25.5 12.8C25.5 20.1 16 26.2 16 26.2Z" fill="white"/>
+              <path d="M10.2 15.2H12.7L14.1 12.3L16 18.2L17.9 13.7L19.1 15.2H21.8" stroke="#0f766e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="brand-title">Дневник здоровья</h1>
+            <p class="brand-sub" id="headerSub">Татьяна • личные записи на телефоне</p>
+          </div>
+        </div>
+        <button class="header-badge" id="headerQuickBtn" type="button">
+          <span id="headerBadgeTxt">0 записей</span>
+        </button>
+      </div>
+
+      <!-- Profile Tabs: Татьяна / Миша / Вера / Семья -->
+      <div class="profile-bar" role="tablist" aria-label="Выбор члена семьи">
+        <button class="prof-btn active" data-prof="tanya" role="tab" aria-selected="true">
+          <span class="pdot" style="background:#0f766e"></span>Татьяна
+          <span class="active-ping" title="Есть запись за последние 3 дня"></span>
+        </button>
+        <button class="prof-btn" data-prof="misha" role="tab" aria-selected="false">
+          <span class="pdot" style="background:#2563eb"></span>Миша
+          <span class="active-ping" title="Есть запись за последние 3 дня"></span>
+        </button>
+        <button class="prof-btn" data-prof="vera" role="tab" aria-selected="false">
+          <span class="pdot" style="background:#db2777"></span>Вера
+          <span class="active-ping" title="Есть запись за последние 3 дня"></span>
+        </button>
+        <button class="prof-btn" data-prof="family" role="tab" aria-selected="false">
+          <span class="pdot" style="background:#475569"></span>Семья
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Demo Mode Notice -->
+  <div class="demo-bar" id="demoBar" hidden>
+    <div class="demo-pill">
+      <div><strong>Режим примера (4 мес.):</strong> показаны учебные записи, ваши личные данные не затронуты.</div>
+      <button type="button" id="exitDemoBtn">Выйти из примера</button>
+    </div>
+  </div>
+
+  <main class="main-wrap">
+    <!-- Install PWA Card -->
+    <div class="install-card" id="installCard" hidden>
+      <img src="fam-icon-192.png" alt="">
+      <div style="flex:1;min-width:0;">
+        <p><strong>Установите на экран телефона</strong> — приложение откроется как обычная иконка и будет работать без интернета.</p>
+        <div id="installAndroid" hidden>
+          <button type="button" class="btn btn-primary btn-sm" id="installBtn">Установить на телефон</button>
+        </div>
+        <div id="installIOS" hidden>
+          <p>В Safari нажмите <strong>«Поделиться»</strong> (квадрат со стрелкой вверх) → <strong>«На экран „Домой“»</strong> → <strong>«Добавить»</strong>.</p>
+          <p style="font-size:11.8px;color:var(--muted);">Важно для iPhone: ведите записи с установленной иконки — у Safari и иконки отдельные хранилища.</p>
+        </div>
+      </div>
+      <button type="button" class="install-close" id="installClose" aria-label="Скрыть">×</button>
+    </div>
+
+    <div class="banner banner-bad" id="storageWarn" hidden>
+      <span class="banner-icon">⚠️</span>
+      <div>Браузер не разрешает сохранять записи (например, режим инкогнито). Откройте в обычной вкладке или через иконку на экране «Домой».</div>
+    </div>
+
+    <!-- ==================== INDIVIDUAL PROFILE VIEWS ==================== -->
+    <div id="individualViews">
+
+      <!-- TAB 1: LOG / ENTRY -->
+      <section class="section-panel active" id="tab-log">
+        <!-- Quick Continue Yesterday Banner -->
+        <div class="banner banner-accent" id="continueBanner" hidden style="cursor:pointer;">
+          <span class="banner-icon">🔁</span>
+          <div style="flex:1;">
+            <strong id="continueTitle">Продолжается вчерашнее состояние?</strong>
+            <div style="font-size:12.2px;color:var(--ink-soft);margin-top:2px;" id="continueDesc"></div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="continueBtn">Подставить</button>
+        </div>
+
+        <!-- Edit Notice -->
+        <div class="banner banner-warn" id="editBanner" hidden>
+          <span class="banner-icon">✏️</span>
+          <div style="flex:1;">
+            <strong id="editBannerTxt">Редактирование существующей записи</strong>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="newTodayBtn">Сбросить</button>
+        </div>
+
+        <!-- Optional Cycle Quick Card (Tanya only) -->
+        <div class="card" id="cycleQuickCard" hidden style="padding:11px 14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div style="font-size:13px;">
+              <strong style="color:#be185d;">Менструальный цикл:</strong>
+              <span id="cycleQuickInfo" style="color:var(--ink-soft);">—</span>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="cycleMarkTodayBtn" style="border-color:#fbcfe8;color:#be185d;">
+              🩸 Сегодня 1-й день
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="entryHeading">Отметить день недомогания</h2>
+            <span class="pill-mini" id="entryProfilePill" style="background:var(--accent-soft);color:var(--accent);">Татьяна</span>
+          </div>
+          <p class="card-sub">Заполняйте только те дни, когда самочувствие нарушено — остальные дни автоматически считаются здоровыми.</p>
+
+          <!-- Date -->
+          <div class="field">
+            <div class="flabel"><span>Дата</span><small id="dateDowLbl"></small></div>
+            <div class="date-row">
+              <button type="button" class="quick-date-btn active" data-offset="0">Сегодня</button>
+              <button type="button" class="quick-date-btn" data-offset="-1">Вчера</button>
+              <button type="button" class="quick-date-btn" data-offset="-2">2 дн. назад</button>
+              <input type="date" class="input" id="fDate">
+            </div>
+          </div>
+
+          <!-- Severity -->
+          <div class="field">
+            <div class="flabel"><span>Как самочувствие?</span><small>от 1 до 5</small></div>
+            <div class="sev-grid" id="sevGrid">
+              <button type="button" class="sev-btn" data-sev="1"><span class="sev-face">🙂</span><span class="sev-num">1</span><span class="sev-txt">Слегка</span></button>
+              <button type="button" class="sev-btn" data-sev="2"><span class="sev-face">😕</span><span class="sev-num">2</span><span class="sev-txt">Неважно</span></button>
+              <button type="button" class="sev-btn active" data-sev="3"><span class="sev-face">😣</span><span class="sev-num">3</span><span class="sev-txt">Плохо</span></button>
+              <button type="button" class="sev-btn" data-sev="4"><span class="sev-face">🤒</span><span class="sev-num">4</span><span class="sev-txt">Тяжело</span></button>
+              <button type="button" class="sev-btn" data-sev="5"><span class="sev-face">🥵</span><span class="sev-num">5</span><span class="sev-txt">Очень</span></button>
+            </div>
+            <div id="sevHint" style="font-size:12px;color:var(--ink-soft);margin-top:6px;text-align:center;"></div>
+          </div>
+
+          <!-- Category -->
+          <div class="field">
+            <div class="flabel">
+              <span>Характер состояния</span>
+              <small>можно выбрать несколько</small>
+            </div>
+            <div class="cat-grid" id="catGrid"></div>
+            <div style="font-size:11.3px;color:var(--muted);margin-top:6px;">
+              ОРВИ — острая респираторная вирусная инфекция; ЖКТ — желудочно-кишечный тракт; ЛОР — ухо, горло, нос.
+            </div>
+          </div>
+
+          <!-- Temperature -->
+          <div class="field">
+            <div class="flabel"><span>Температура тела</span><small>необязательно</small></div>
+            <div class="temp-row" id="tempChips">
+              <button type="button" class="chip chip-soft active" data-tcat="norm">Норма</button>
+              <button type="button" class="chip chip-soft" data-tcat="sub">37,0–37,5°</button>
+              <button type="button" class="chip chip-soft" data-tcat="mod">37,6–38,4°</button>
+              <button type="button" class="chip chip-soft" data-tcat="high">38,5° и выше</button>
+              <div class="temp-input-wrap" title="Точная температура">
+                <input type="text" inputmode="decimal" id="fTempVal" placeholder="37,8" maxlength="5">
+                <span>°C</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Symptoms -->
+          <div class="field">
+            <div class="flabel"><span>Что беспокоит?</span><small id="symCountLbl">выберите симптомы</small></div>
+            <div id="symGroups"></div>
+            <div class="inline-add" id="customSymWrap" hidden>
+              <input type="text" class="input" id="customSymInput" placeholder="Например: звон в ушах, озноб..." maxlength="45">
+              <button type="button" class="btn btn-soft btn-sm" id="customSymAddBtn">Добавить</button>
+            </div>
+          </div>
+
+          <!-- Medications -->
+          <div class="field">
+            <div class="flabel"><span id="medFieldTitle">Что принимала?</span><small id="medCountLbl">выбор из аптечки</small></div>
+            <div id="medGroups"></div>
+            <div class="inline-add" id="customMedWrap" hidden>
+              <input type="text" class="input" id="customMedInput" placeholder="Название препарата..." maxlength="48">
+              <button type="button" class="btn btn-soft btn-sm" id="customMedAddBtn">Добавить</button>
+            </div>
+
+            <!-- Antibiotic note if selected -->
+            <div id="abxBox" hidden style="margin-top:9px;">
+              <input type="text" class="input" id="fAbxNote" placeholder="Какой антибиотик и какой день курса (например: амоксициллин, 2-й день)">
+            </div>
+
+            <!-- Medication Effect -->
+            <div class="effect-box" id="effectBox" hidden>
+              <div style="font-size:12.5px;font-weight:750;color:var(--ink);">Помогло ли лечение сегодня?</div>
+              <div class="effect-row" id="effectRow">
+                <button type="button" class="eff-btn" data-eff="yes">✓ Помогло</button>
+                <button type="button" class="eff-btn" data-eff="partly">◐ Частично</button>
+                <button type="button" class="eff-btn" data-eff="no">✕ Нет</button>
+                <button type="button" class="eff-btn" data-eff="unclear">? Неясно</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Context / Triggers -->
+          <div class="field">
+            <div class="flabel"><span>Что предшествовало / контекст</span><small>для поиска закономерностей</small></div>
+            <div class="chips-wrap" id="trigWrap"></div>
+          </div>
+
+          <!-- Note -->
+          <div class="field">
+            <div class="flabel"><span>Заметка</span><small>необязательно</small></div>
+            <textarea class="input" id="fNote" rows="2" placeholder="Например: осмотр врача, дозировка, необычные детали..."></textarea>
+          </div>
+
+          <div class="btn-row" style="margin-top:16px;">
+            <button type="button" class="btn btn-primary btn-full" id="saveEntryBtn">Сохранить запись</button>
+            <button type="button" class="btn btn-danger btn-sm" id="deleteEntryBtn" hidden style="width:100%;">Удалить эту запись</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: PATTERNS & INTERACTIVE ANALYTICS -->
+      <section class="section-panel" id="tab-patterns">
+        <!-- Period Selector -->
+        <div class="chips-scroll" id="periodChips" style="margin-bottom:8px;">
+          <button class="chip chip-soft" data-period="30">30 дней</button>
+          <button class="chip chip-soft active" data-period="90">90 дней</button>
+          <button class="chip chip-soft" data-period="180">6 месяцев</button>
+          <button class="chip chip-soft" data-period="365">Год</button>
+          <button class="chip chip-soft" data-period="all">Всё время</button>
+        </div>
+
+        <div id="patternsContent"></div>
+      </section>
+
+      <!-- TAB 3: JOURNAL / EPISODE LIST -->
+      <section class="section-panel" id="tab-journal">
+        <div class="card" style="padding:12px 14px;">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+            <input type="text" class="input" id="journalSearch" placeholder="Поиск по симптомам, лекарствам, заметкам..." style="padding:9px 12px;font-size:14px;">
+          </div>
+          <div class="chips-scroll" id="journalCatChips" style="padding-bottom:0;"></div>
+        </div>
+        <div id="journalList"></div>
+      </section>
+
+      <!-- TAB 4: DOCTOR HANDOVER & SETTINGS -->
+      <section class="section-panel" id="tab-doctor">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title" id="docCardTitle">Сводка для врача</h2>
+            <select id="docPeriodSel" class="input" style="width:auto;padding:6px 10px;font-size:12.5px;font-weight:700;">
+              <option value="30">За 30 дней</option>
+              <option value="90" selected>За 90 дней</option>
+              <option value="180">За 6 месяцев</option>
+              <option value="365">За год</option>
+              <option value="all">За всё время</option>
+            </select>
+          </div>
+          <div style="background:var(--card-soft);border:1px solid var(--line);border-radius:12px;padding:10px 11px;margin-bottom:10px;">
+            <div style="font-size:11.5px;font-weight:700;color:var(--accent);margin-bottom:6px;">
+              Для печати / показа врачу (хранится только на этом телефоне)
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 115px;gap:7px;">
+              <input class="input" id="localFullName" type="text" placeholder="Полное имя (необязательно)" style="padding:8px 10px;font-size:13px;">
+              <input class="input" id="localBirth" type="text" placeholder="Возраст / г.р." style="padding:8px 10px;font-size:13px;">
+            </div>
+          </div>
+          <div id="doctorSummaryOut"></div>
+          <div class="btn-row" style="margin-top:12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="copyDocBtn" style="flex:1;">📋 Скопировать текст</button>
+            <button type="button" class="btn btn-outline btn-sm" id="printDocBtn" style="flex:1;">🖨️ Печать / PDF</button>
+          </div>
+        </div>
+
+        <!-- Cycle Settings (Tanya only) -->
+        <div class="card" id="cycleSettingsCard">
+          <div class="card-head">
+            <h2 class="card-title">Менструальный цикл</h2>
+            <span class="pill-mini" style="background:#fdf2f8;color:#be185d;">Для анализа связей</span>
+          </div>
+          <p class="card-sub">Помогает увидеть на «Ковре здоровья» и графике цикла, совпадают ли головные боли, тошнота или упадок сил с определёнными днями цикла.</p>
+          <label class="switch-row">
+            <span style="font-size:14px;font-weight:650;">Учитывать цикл в анализе</span>
+            <input type="checkbox" id="cycEnabled">
+          </label>
+          <div id="cycSettingsBody" hidden style="margin-top:8px;padding-top:10px;border-top:1px solid var(--line-soft);">
+            <div style="display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px;">
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">1-й день месячных</div>
+                <input type="date" class="input" id="cycDateInp" style="padding:8px 10px;font-size:14px;">
+              </div>
+              <div>
+                <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Длина, дн.</div>
+                <input type="number" class="input" id="cycLenInp" min="20" max="45" value="28" style="padding:8px 10px;font-size:14px;">
+              </div>
+            </div>
+            <button type="button" class="btn btn-soft btn-sm" id="cycSaveDateBtn">Сохранить дату цикла</button>
+            <div id="cycAutoInfo" style="font-size:12px;color:#be185d;margin-top:8px;"></div>
+            <div id="cycDatesList" class="chips-wrap" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- Demo & Backup -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Данные, резервная копия и пример</h2>
+          </div>
+          <p class="card-sub">Все записи хранятся только в памяти этого устройства и никуда не отправляются. Периодически сохраняйте резервную копию (в формате JSON — JavaScript Object Notation) всех трёх профилей одним файлом.</p>
+          <div class="btn-row" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-soft btn-sm" id="exportJsonBtn" style="flex:1;">💾 Скачать копию</button>
+            <label class="btn btn-outline btn-sm" style="flex:1;cursor:pointer;">
+              📂 Восстановить
+              <input type="file" id="importJsonFile" accept=".json,application/json" hidden>
+            </label>
+          </div>
+          <div style="padding-top:10px;border-top:1px solid var(--line-soft);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">Интерактивный пример (4 месяца)</div>
+              <div style="font-size:12px;color:var(--muted);">Показывает графики и семейные цепочки, не трогая ваши записи</div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="toggleDemoBtn">Включить пример</button>
+          </div>
+        </div>
+
+        <!-- Red Flags Reminder -->
+        <div class="card" style="background:#fff9f9;border-color:#fecaca;">
+          <div class="card-head">
+            <h2 class="card-title" style="color:#991b1b;" id="redFlagsTitle">Когда нужен срочный осмотр врача</h2>
+          </div>
+          <div id="redFlagsBody" style="font-size:12.8px;color:#7f1d1d;line-height:1.52;"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== FAMILY CROSS-PROFILE VIEW ==================== -->
+    <section class="section-panel" id="tab-family">
+      <div class="chips-scroll" id="famPeriodChips" style="margin-bottom:8px;">
+        <button class="chip chip-soft" data-fperiod="30">30 дней</button>
+        <button class="chip chip-soft active" data-fperiod="90">90 дней</button>
+        <button class="chip chip-soft" data-fperiod="180">6 месяцев</button>
+        <button class="chip chip-soft" data-fperiod="365">Год</button>
+      </div>
+      <div id="familyContent"></div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation (Individual Profiles) -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Разделы дневника">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="log" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Отметить</span>
+      </button>
+      <button class="nav-btn" data-tab="patterns" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-5 4 4 9-9"/><path d="M16 7h5v5"/></svg>
+        <span>Картина</span>
+      </button>
+      <button class="nav-btn" data-tab="journal" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
+        <span>Дневник</span>
+      </button>
+      <button class="nav-btn" data-tab="doctor" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v4h4v6h-4v4H9v-4H5V7h4V3z"/><path d="M5 21h14"/></svg>
+        <span>Врачу</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Bottom Sheet Modal (Day or Episode Details) -->
+  <div class="sheet-backdrop" id="detailSheet">
+    <div class="sheet" role="dialog" aria-modal="true">
+      <div class="sheet-head">
+        <div>
+          <h3 style="margin:0;font-size:16px;font-weight:800;" id="sheetTitle">Детали дня</h3>
+          <div style="font-size:12px;color:var(--muted);" id="sheetSub"></div>
+        </div>
+        <button type="button" class="sheet-close" id="sheetClose" aria-label="Закрыть">×</button>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+  <div id="printArea"></div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    // ==================== CONFIGURATION & CLINICAL CATALOGS ====================
+    const STORAGE_KEY = 'fam_health_diary_v1';
+    const PROFILES = {
+      tanya: {
+        id: 'tanya', name: 'Татьяна', short: 'Татьяна', color: '#0f766e', soft: '#eefbf8',
+        role: 'взрослый', doctorRole: 'терапевта / невролога', medPrompt: 'Что принимала?',
+        symGroups: [
+          { title: 'Дыхательные и ЛОР (ухо, горло, нос)', items: ['Боль/першение в горле', 'Насморк / заложенность', 'Сухой кашель', 'Влажный кашель', 'Осиплость', 'Тяжесть в пазухах', 'Боль в ухе'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Тошнота', 'Рвота', 'Диарея', 'Боль / спазмы в животе', 'Изжога / тяжесть', 'Нет аппетита'] },
+          { title: 'Голова, нервная система и общее', items: ['Головная боль', 'Пульсация / мигрень', 'Свето- или звукобоязнь', 'Головокружение', 'Ломота в теле', 'Озноб', 'Сильная слабость'] },
+          { title: 'Прочее', items: ['Боль в спине / шее', 'Аллергия / чихание', 'Кожная сыпь / зуд'] }
+        ],
+        medGroups: [
+          { title: 'Обезболивающие и жаропонижающие', items: ['Ибупрофен (Нурофен)', 'Парацетамол', 'Напроксен', 'Кетопрофен / Дексалгин', 'Триптан (от мигрени)', 'Спазмолитик (Но-шпа)'] },
+          { title: 'Нос и горло', items: ['Промывание носа (солевой р-р)', 'Сосудосуживающие капли', 'Назальный стероид (мометазон)', 'Пастилки / спрей для горла', 'Полоскание горла'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Регидрон (отпаивание)', 'Энтеросорбент (Смекта / Энтеросгель)', 'Противорвотное', 'Омепразол / эзомепразол', 'Антацид (Гевискон / Фосфалюгель)', 'Пробиотик'] },
+          { title: 'Прочее', items: ['Антигистаминное (цетиризин)', 'Антибиотик', 'Витамины / магний'] }
+        ],
+        triggers: ['Недосып', 'Стресс / нагрузка', 'Контакт дома (дети)', 'Контакт вне дома', 'Переохлаждение', 'Необычная еда', 'Перемена погоды', 'Дни цикла', 'Сильная усталость'],
+        redFlags: [
+          'Внезапная сильнейшая головная боль («как удар»), слабость в руке/ноге, нарушение речи, двоение, высокая температура со скованностью шеи.',
+          'Лихорадка выше 38,5 °C более 3–4 дней без тенденции к снижению или повторный подъём температуры после улучшения.',
+          'Одышка в покое, боль в груди, выраженное головокружение с падением, неукротимая рвота или признаки обезвоживания.',
+          'Односторонняя сильная боль/распирание в щеке или ухе, гнойные выделения (особенно с учётом пазух).'
+        ]
+      },
+      misha: {
+        id: 'misha', name: 'Миша', short: 'Миша', color: '#1d4ed8', soft: '#eff6ff',
+        role: 'ребёнок', doctorRole: 'педиатра', medPrompt: 'Что давали Мише?',
+        symGroups: [
+          { title: 'Дыхательные и ЛОР (ухо, горло, нос)', items: ['Насморк', 'Заложенность носа', 'Боль в горле', 'Сухой кашель', 'Влажный кашель', 'Лающий кашель', 'Боль в ухе', 'Покраснение глаз'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Тошнота', 'Рвота', 'Жидкий стул', 'Боль в животе', 'Отказ от еды'] },
+          { title: 'Общее состояние', items: ['Вялость / сонливость', 'Озноб', 'Головная боль', 'Сыпь на коже', 'Увеличение лимфоузлов'] }
+        ],
+        medGroups: [
+          { title: 'Жаропонижающие и обезболивающие', items: ['Ибупрофен (Нурофен детский)', 'Парацетамол (детский)'] },
+          { title: 'Нос, горло и дыхание', items: ['Промывание носа (физраствор)', 'Сосудосуживающие (детские)', 'Ингаляция (физраствор)', 'Ингаляция (Пульмикорт / Беродуал)', 'Спрей / пастилки для горла'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Раствор для отпаивания (Адиарин / Регидрон)', 'Сорбент (Смекта / Полисорб)', 'Пробиотик'] },
+          { title: 'Прочее', items: ['Антигистаминное (Зиртек)', 'Ушные капли', 'Глазные капли', 'Антибиотик'] }
+        ],
+        triggers: ['Садик / кружки', 'Контакт с больным', 'Переохлаждение', 'Необычная еда', 'Недосып / переутомление', 'Прививка'],
+        redFlags: [
+          'Затруднённое, шумное или учащённое дыхание, втяжение межрёберных промежутков, «лающий» кашель с одышкой.',
+          'Выраженная вялость, трудно разбудить, спутанность, сильная головная боль с ригидностью шеи или сыпь, не бледнеющая при надавливании.',
+          'Отказ от питья, редкое мочеиспускание (более 6–8 часов сухой), повторная рвота или сильная боль в животе.',
+          'Температура выше 39 °C, плохо снижающаяся жаропонижающими, или температура дольше 3–4 суток / вторая волна лихорадки.'
+        ]
+      },
+      vera: {
+        id: 'vera', name: 'Вера', short: 'Вера', color: '#be185d', soft: '#fdf2f8',
+        role: 'малыш', doctorRole: 'педиатра', medPrompt: 'Что давали Вере?',
+        symGroups: [
+          { title: 'Дыхательные и ЛОР (ухо, горло, нос)', items: ['Насморк / сопли', 'Заложенность носа', 'Кашель', 'Осиплость', 'Теребит ушко', 'Покраснение глаз'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Рвота / срыгивание', 'Жидкий стул', 'Беспокоит животик', 'Отказ от еды', 'Мало пьёт'] },
+          { title: 'Общее и ранний возраст', items: ['Режутся зубы / слюни', 'Капризность / плач', 'Плохой сон', 'Вялость', 'Сыпь на коже'] }
+        ],
+        medGroups: [
+          { title: 'Жаропонижающие и обезболивающие', items: ['Ибупрофен (сироп / свечи)', 'Парацетамол (сироп / свечи)'] },
+          { title: 'Нос и дыхание', items: ['Физраствор / Аквамарис в нос', 'Аспиратор (очищение носа)', 'Сосудосуживающие (по возрасту)', 'Ингаляция (физраствор)', 'Ингаляция (Пульмикорт)'] },
+          { title: 'Желудочно-кишечный тракт (ЖКТ)', items: ['Отпаивание (Адиарин Регидро)', 'Сорбент (Смекта)', 'Пробиотик'] },
+          { title: 'Прочее', items: ['Антигистаминное (Фенистил / Зиртек)', 'Гель / помощь при зубах', 'Ушные / глазные капли', 'Антибиотик'] }
+        ],
+        triggers: ['Контакт дома (Миша / взрослые)', 'Прогулка / гости', 'Режутся зубы', 'Новый продукт / прикорм', 'Прививка', 'Плохой сон'],
+        redFlags: [
+          'У ребёнка раннего возраста (1–2 года) любой эпизод выраженной вялости, необычной сонливости или пронзительного монотонного плача требует быстрого осмотра педиатра.',
+          'Учащённое или затруднённое дыхание, раздувание крыльев носа, свисты или втяжение грудной клетки.',
+          'Сухой подгузник более 6 часов, плач без слёз, сухие губы, отказ от питья, многократная рвота или частый водянистый стул.',
+          'Сыпь в виде мелких кровоизлияний (не бледнеет при нажатии стаканом), судороги на фоне температуры, лихорадка более 3 дней.'
+        ]
+      }
+    };
+
+    const CATEGORIES = [
+      { id: 'orvi',  name: 'ОРВИ',          full: 'Острая респираторная вирусная инфекция (ОРВИ)', color: '#2563eb', bg: '#eff6ff', icon: '🤧' },
+      { id: 'gi',    name: 'Кишечное / ЖКТ', full: 'Кишечная инфекция / желудочно-кишечный тракт (ЖКТ)', color: '#d97706', bg: '#fffbeb', icon: '🤢' },
+      { id: 'head',  name: 'Головная боль', full: 'Головная боль / мигрень', color: '#7c3aed', bg: '#f5f3ff', icon: '⚡' },
+      { id: 'ent',   name: 'Горло / ЛОР',   full: 'Горло, уши, пазухи (ЛОР)', color: '#e11d48', bg: '#fff1f2', icon: '🤒' },
+      { id: 'other', name: 'Слабость / др.', full: 'Слабость, переутомление или другое', color: '#0d9488', bg: '#f0fdfa', icon: '🌿' }
+    ];
+    const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
+
+    const SEV_LABELS = {
+      1: '1/5 — Лёгкий дискомфорт, привычный ритм сохранён',
+      2: '2/5 — Неважно, симптомы заметно мешают',
+      3: '3/5 — Плохо, нужен щадящий / домашний режим',
+      4: '4/5 — Тяжело, почти весь день в постели',
+      5: '5/5 — Очень тяжело, выраженная интоксикация'
+    };
+
+    const MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+    const MONTHS_GEN = ['янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июня', 'июля', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'];
+    const DOW_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+    const DOW_FULL = ['понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота', 'воскресенье'];
+
+    // ==================== STATE & STORAGE ====================
+    function emptyStore() {
+      return {
+        version: 1,
+        entries: { tanya: [], misha: [], vera: [] },
+        customSyms: { tanya: [], misha: [], vera: [] },
+        customMeds: { tanya: [], misha: [], vera: [] },
+        cycle: { enabled: false, length: 28, starts: [], promptDismissed: false },
+        meta: {
+          tanya: { fullName: '', birth: '' },
+          misha: { fullName: '', birth: '' },
+          vera:  { fullName: '', birth: '' }
+        }
+      };
+    }
+
+    let store = emptyStore();
+    let demoStore = null;
+    let isDemo = false;
+    let activeProfile = 'tanya'; // 'tanya' | 'misha' | 'vera' | 'family'
+    let activeTab = 'log';       // 'log' | 'patterns' | 'journal' | 'doctor'
+    let patternPeriod = '90';
+    let famPeriod = '90';
+    let hmFilter = 'all';
+    let rhythmMode = 'months';   // 'months' | 'dow' | 'cycle'
+    let selectedCorrSym = null;
+    let journalCatFilter = 'all';
+
+    // Form state
+    let formState = {
+      date: todayStr(),
+      severity: 3,
+      cats: ['orvi'],
+      tempCat: 'norm',
+      tempVal: '',
+      syms: [],
+      meds: [],
+      abxNote: '',
+      effect: '',
+      triggers: [],
+      note: ''
+    };
+
+    function activeData() { return isDemo ? demoStore : store; }
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          store = Object.assign(emptyStore(), parsed);
+          ['tanya', 'misha', 'vera'].forEach(p => {
+            if (!Array.isArray(store.entries[p])) store.entries[p] = [];
+            if (!Array.isArray(store.customSyms[p])) store.customSyms[p] = [];
+            if (!Array.isArray(store.customMeds[p])) store.customMeds[p] = [];
+            if (!store.meta[p]) store.meta[p] = { fullName: '', birth: '' };
+          });
+          if (!store.cycle) store.cycle = { enabled: false, length: 28, starts: [] };
+        }
+      } catch (e) {
+        document.getElementById('storageWarn').hidden = false;
+      }
+    }
+
+    function saveStore() {
+      if (isDemo) return;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      } catch (e) {
+        document.getElementById('storageWarn').hidden = false;
+      }
+    }
+
+    // ==================== DATE & FORMAT HELPERS ====================
+    function pad(n) { return String(n).padStart(2, '0'); }
+    function toDateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    function todayStr() { return toDateStr(new Date()); }
+    function parseDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+    function addDays(s, n) { const d = parseDate(s); d.setDate(d.getDate() + n); return toDateStr(d); }
+    function diffDays(s1, s2) { return Math.round((parseDate(s2) - parseDate(s1)) / 86400000); }
+    function dowIdx(s) { return (parseDate(s).getDay() + 6) % 7; } // Mon=0 .. Sun=6
+    function fmtDMY(s) { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; }
+    function fmtShort(s) { const [y, m, d] = s.split('-').map(Number); return `${d} ${MONTHS_GEN[m - 1]}`; }
+    function fmtFull(s) { const [y, m, d] = s.split('-').map(Number); return `${d} ${MONTHS_GEN[m - 1]} ${y}`; }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function numRu(x) { return (Math.round(x * 10) / 10).toString().replace('.', ','); }
+    function plural(n, f1, f2, f5) {
+      const a = Math.abs(n) % 100, b = a % 10;
+      if (a > 10 && a < 20) return `${n} ${f5}`;
+      if (b === 1) return `${n} ${f1}`;
+      if (b >= 2 && b <= 4) return `${n} ${f2}`;
+      return `${n} ${f5}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { t.hidden = true; }, 2300);
+    }
+
+    function getTempNum(e) {
+      if (e.tempVal) {
+        const v = parseFloat(String(e.tempVal).replace(',', '.'));
+        if (!isNaN(v)) return v;
+      }
+      if (e.tempCat === 'sub') return 37.3;
+      if (e.tempCat === 'mod') return 38.0;
+      if (e.tempCat === 'high') return 38.8;
+      return null;
+    }
+
+    function hasFever(e) {
+      const v = getTempNum(e);
+      return (v !== null && v >= 37.5) || e.tempCat === 'mod' || e.tempCat === 'high';
+    }
+
+    function primaryCat(e) {
+      const c = (e.cats && e.cats.length) ? e.cats[0] : 'other';
+      return CAT_MAP[c] || CAT_MAP.other;
+    }
+
+    // ==================== CYCLE CALCULATION (TANYA) ====================
+    function getCycleStats(cyc) {
+      const manual = Math.max(20, Math.min(45, Number(cyc && cyc.length) || 28));
+      const starts = (cyc && Array.isArray(cyc.starts)) ? [...cyc.starts].sort() : [];
+      const intervals = [];
+      for (let i = 1; i < starts.length; i++) {
+        const d = diffDays(starts[i - 1], starts[i]);
+        if (d >= 18 && d <= 45) intervals.push(d);
+      }
+      const isAuto = intervals.length > 0;
+      const avgExact = isAuto ? (intervals.reduce((a, b) => a + b, 0) / intervals.length) : manual;
+      const effectiveLen = Math.max(20, Math.min(45, Math.round(avgExact)));
+      let nextDate = null;
+      if (starts.length) {
+        let cand = addDays(starts[starts.length - 1], effectiveLen);
+        const t = todayStr();
+        let guard = 0;
+        while (cand < t && guard < 120) { cand = addDays(cand, effectiveLen); guard++; }
+        nextDate = cand;
+      }
+      return { manual, effectiveLen, avgExact, isAuto, intervalsCount: intervals.length, starts, nextDate };
+    }
+
+    function getCycleDay(dateStr) {
+      const cyc = activeData().cycle;
+      if (!cyc || !cyc.enabled || !cyc.starts || !cyc.starts.length) return null;
+      const st = getCycleStats(cyc);
+      const starts = st.starts;
+      const len = st.effectiveLen;
+      // Find latest start <= dateStr
+      let base = null;
+      for (let i = starts.length - 1; i >= 0; i--) {
+        if (starts[i] <= dateStr) { base = starts[i]; break; }
+      }
+      if (base) {
+        const diff = diffDays(base, dateStr);
+        const idx = starts.indexOf(base);
+        const nextStart = starts[idx + 1];
+        if (nextStart && dateStr < nextStart) return diff + 1;
+        return (diff % len) + 1;
+      } else {
+        const diff = diffDays(dateStr, starts[0]);
+        const rem = ((len - (diff % len)) % len);
+        return rem + 1;
+      }
+    }
+
+    function isCycleWindow(dayNum, len) {
+      if (!dayNum) return false;
+      const L = Number(len) || getCycleStats(activeData().cycle).effectiveLen;
+      return dayNum <= 3 || dayNum >= L - 2;
+    }
+
+    function isDateInCycleWindow(dateStr) {
+      const cyc = activeData().cycle;
+      if (!cyc || !cyc.enabled || !cyc.starts || !cyc.starts.length) return false;
+      const cd = getCycleDay(dateStr);
+      return isCycleWindow(cd, getCycleStats(cyc).effectiveLen);
+    }
+
+    // ==================== EPISODE GROUPING & FAMILY CHAINS ====================
+    function buildEpisodes(entries) {
+      if (!entries || !entries.length) return [];
+      const sorted = [...entries].sort((a, b) => a.date.localeCompare(b.date));
+      const eps = [];
+      let cur = null;
+      sorted.forEach(e => {
+        if (!cur) {
+          cur = { start: e.date, end: e.date, days: [e] };
+        } else {
+          const gap = diffDays(cur.end, e.date);
+          if (gap <= 2) {
+            cur.end = e.date;
+            cur.days.push(e);
+          } else {
+            eps.push(finalizeEpisode(cur));
+            cur = { start: e.date, end: e.date, days: [e] };
+          }
+        }
+      });
+      if (cur) eps.push(finalizeEpisode(cur));
+      return eps;
+    }
+
+    function finalizeEpisode(ep) {
+      const catCounts = {};
+      let maxSev = 0, maxTemp = null, anyAbx = false;
+      const symSet = new Set(), medSet = new Set(), trigSet = new Set();
+      ep.days.forEach(d => {
+        (d.cats || ['other']).forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; });
+        if (d.severity > maxSev) maxSev = d.severity;
+        const tv = getTempNum(d);
+        if (tv !== null && (maxTemp === null || tv > maxTemp)) maxTemp = tv;
+        (d.syms || []).forEach(s => symSet.add(s));
+        (d.meds || []).forEach(m => { medSet.add(m); if (m === 'Антибиотик') anyAbx = true; });
+        (d.triggers || []).forEach(t => trigSet.add(t));
+      });
+      const mainCatId = Object.entries(catCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || 'other';
+      return {
+        ...ep,
+        spanDays: diffDays(ep.start, ep.end) + 1,
+        loggedDays: ep.days.length,
+        mainCat: CAT_MAP[mainCatId] || CAT_MAP.other,
+        catsAll: Object.keys(catCounts),
+        maxSev,
+        maxTemp,
+        anyAbx,
+        syms: [...symSet],
+        meds: [...medSet],
+        triggers: [...trigSet]
+      };
+    }
+
+    function isInfectiousGroup(ep) {
+      const cats = ep.catsAll || [ep.mainCat.id];
+      if (cats.includes('orvi') || cats.includes('ent')) return 'resp';
+      if (cats.includes('gi')) return 'gi';
+      return null;
+    }
+
+    function detectFamilyChains(data, cutoffDate) {
+      const allEps = [];
+      ['tanya', 'misha', 'vera'].forEach(p => {
+        const list = (data.entries[p] || []).filter(e => !cutoffDate || e.date >= cutoffDate);
+        buildEpisodes(list).forEach(ep => {
+          const grp = isInfectiousGroup(ep);
+          if (grp) allEps.push({ prof: p, grp, ep });
+        });
+      });
+      allEps.sort((a, b) => a.ep.start.localeCompare(b.ep.start));
+
+      const chains = [];
+      const used = new Set();
+      for (let i = 0; i < allEps.length; i++) {
+        if (used.has(i)) continue;
+        const seed = allEps[i];
+        const cluster = [seed];
+        used.add(i);
+        let lastStart = seed.ep.start;
+        for (let j = i + 1; j < allEps.length; j++) {
+          if (used.has(j)) continue;
+          const cand = allEps[j];
+          if (cand.grp !== seed.grp) continue;
+          if (cluster.some(x => x.prof === cand.prof)) continue;
+          const lag = diffDays(lastStart, cand.ep.start);
+          if (lag >= 0 && lag <= 6) {
+            cluster.push(cand);
+            used.add(j);
+            lastStart = cand.ep.start;
+          }
+        }
+        if (cluster.length >= 2) {
+          chains.push({ grp: seed.grp, start: cluster[0].ep.start, members: cluster });
+        }
+      }
+      return chains;
+    }
+
+    // ==================== DEMO DATA GENERATOR (4 MONTHS REALISTIC) ====================
+    function buildDemoStore() {
+      const ds = emptyStore();
+      const t = todayStr();
+      const ago = n => addDays(t, -n);
+
+      // Realistic cycle for Tanya (every 28 days, starts ~105, 77, 49, 21 days ago)
+      ds.cycle = { enabled: true, length: 28, starts: [ago(105), ago(77), ago(49), ago(21)] };
+
+      const add = (prof, offsetDays, obj) => {
+        ds.entries[prof].push({
+          id: `${prof}_${ago(offsetDays)}`,
+          date: ago(offsetDays),
+          severity: obj.sev || 3,
+          cats: obj.cats || ['orvi'],
+          tempCat: obj.tcat || 'norm',
+          tempVal: obj.tval || '',
+          syms: obj.syms || [],
+          meds: obj.meds || [],
+          abxNote: obj.abx || '',
+          effect: obj.eff || 'yes',
+          triggers: obj.trig || [],
+          note: obj.note || ''
+        });
+      };
+
+      // Wave 1 (~82 days ago): Misha brings ORVI from kindergarten -> Vera (+2d) -> Tanya (+3d)
+      add('misha', 82, { sev: 3, cats: ['orvi'], tcat: 'mod', tval: '38,1', syms: ['Насморк', 'Боль в горле', 'Вялость / сонливость'], meds: ['Ибупрофен (Нурофен детский)', 'Промывание носа (физраствор)'], eff: 'yes', trig: ['Садик / кружки'], note: 'В группе несколько детей с насморком' });
+      add('misha', 81, { sev: 4, cats: ['orvi'], tcat: 'high', tval: '38,7', syms: ['Насморк', 'Сухой кашель', 'Боль в горле', 'Озноб'], meds: ['Ибупрофен (Нурофен детский)', 'Парацетамол (детский)', 'Промывание носа (физраствор)'], eff: 'partly', trig: ['Садик / кружки'] });
+      add('misha', 80, { sev: 3, cats: ['orvi'], tcat: 'sub', tval: '37,4', syms: ['Насморк', 'Влажный кашель'], meds: ['Промывание носа (физраствор)', 'Ингаляция (физраствор)'], eff: 'yes', trig: [] });
+      add('misha', 79, { sev: 1, cats: ['orvi'], tcat: 'norm', syms: ['Насморк', 'Влажный кашель'], meds: ['Промывание носа (физраствор)'], eff: 'yes', trig: [] });
+
+      add('vera', 80, { sev: 3, cats: ['orvi'], tcat: 'mod', tval: '38,0', syms: ['Насморк / сопли', 'Капризность / плач', 'Плохой сон'], meds: ['Ибупрофен (сироп / свечи)', 'Физраствор / Аквамарис в нос', 'Аспиратор (очищение носа)'], eff: 'yes', trig: ['Контакт дома (Миша / взрослые)'] });
+      add('vera', 79, { sev: 3, cats: ['orvi'], tcat: 'sub', tval: '37,5', syms: ['Насморк / сопли', 'Заложенность носа', 'Кашель'], meds: ['Физраствор / Аквамарис в нос', 'Аспиратор (очищение носа)'], eff: 'partly', trig: ['Контакт дома (Миша / взрослые)'] });
+      add('vera', 78, { sev: 2, cats: ['orvi'], tcat: 'norm', syms: ['Насморк / сопли', 'Кашель'], meds: ['Физраствор / Аквамарис в нос'], eff: 'yes', trig: [] });
+
+      add('tanya', 79, { sev: 3, cats: ['orvi', 'ent'], tcat: 'sub', tval: '37,3', syms: ['Боль/першение в горле', 'Сильная слабость', 'Ломота в теле'], meds: ['Полоскание горла', 'Парацетамол'], eff: 'partly', trig: ['Контакт дома (дети)', 'Недосып'] });
+      add('tanya', 78, { sev: 4, cats: ['orvi'], tcat: 'mod', tval: '37,9', syms: ['Боль/першение в горле', 'Насморк / заложенность', 'Головная боль', 'Ломота в теле'], meds: ['Ибупрофен (Нурофен)', 'Промывание носа (солевой р-р)', 'Сосудосуживающие капли'], eff: 'yes', trig: ['Контакт дома (дети)'] });
+      add('tanya', 77, { sev: 2, cats: ['orvi'], tcat: 'norm', syms: ['Насморк / заложенность', 'Сухой кашель'], meds: ['Промывание носа (солевой р-р)'], eff: 'yes', trig: [] });
+
+      // Tanya's cycle-linked migraine + nausea pattern! (around cycle day 27–2: ago 106, 105, 50, 49, 22, 21)
+      add('tanya', 106, { sev: 3, cats: ['head'], tcat: 'norm', syms: ['Головная боль', 'Тошнота', 'Свето- или звукобоязнь'], meds: ['Ибупрофен (Нурофен)'], eff: 'partly', trig: ['Дни цикла', 'Недосып'], note: 'Сначала подташнивало утром, потом разболелась голова' });
+      add('tanya', 105, { sev: 2, cats: ['head'], tcat: 'norm', syms: ['Головная боль', 'Сильная слабость'], meds: ['Ибупрофен (Нурофен)'], eff: 'yes', trig: ['Дни цикла'] });
+
+      add('tanya', 50, { sev: 4, cats: ['head'], tcat: 'norm', syms: ['Пульсация / мигрень', 'Головная боль', 'Тошнота', 'Свето- или звукобоязнь'], meds: ['Триптан (от мигрени)'], eff: 'yes', trig: ['Дни цикла', 'Стресс / нагрузка'], note: 'Триптан снял за час' });
+      add('tanya', 22, { sev: 4, cats: ['head'], tcat: 'norm', syms: ['Головная боль', 'Тошнота', 'Головокружение'], meds: ['Парацетамол'], eff: 'no', trig: ['Дни цикла', 'Недосып'], note: 'Парацетамол почти не помог' });
+      add('tanya', 21, { sev: 2, cats: ['other'], tcat: 'norm', syms: ['Сильная слабость', 'Тошнота'], meds: [], eff: '', trig: ['Дни цикла'] });
+
+      // Isolated headache after stress/lack of sleep
+      add('tanya', 64, { sev: 3, cats: ['head'], tcat: 'norm', syms: ['Головная боль', 'Боль в спине / шее'], meds: ['Ибупрофен (Нурофен)'], eff: 'yes', trig: ['Недосып', 'Перемена погоды'] });
+
+      // Vera teething episode (~68 days ago)
+      add('vera', 69, { sev: 2, cats: ['other'], tcat: 'sub', tval: '37,3', syms: ['Режутся зубы / слюни', 'Капризность / плач', 'Плохой сон'], meds: ['Гель / помощь при зубах'], eff: 'partly', trig: ['Режутся зубы'] });
+      add('vera', 68, { sev: 2, cats: ['other'], tcat: 'norm', syms: ['Режутся зубы / слюни', 'Плохой сон'], meds: ['Ибупрофен (сироп / свечи)'], eff: 'yes', trig: ['Режутся зубы'], note: 'Прорезался нижний резец' });
+
+      // Wave 2: Family GI bug (~56 days ago): Misha -> Tanya (+2d) -> Vera (+3d)
+      add('misha', 56, { sev: 4, cats: ['gi'], tcat: 'sub', tval: '37,5', syms: ['Рвота', 'Боль в животе', 'Вялость / сонливость', 'Отказ от еды'], meds: ['Раствор для отпаивания (Адиарин / Регидрон)', 'Сорбент (Смекта / Полисорб)'], eff: 'partly', trig: ['Садик / кружки'] });
+      add('misha', 55, { sev: 2, cats: ['gi'], tcat: 'norm', syms: ['Жидкий стул', 'Боль в животе'], meds: ['Раствор для отпаивания (Адиарин / Регидрон)', 'Пробиотик'], eff: 'yes', trig: [] });
+
+      add('tanya', 54, { sev: 4, cats: ['gi'], tcat: 'sub', tval: '37,4', syms: ['Тошнота', 'Рвота', 'Диарея', 'Боль / спазмы в животе', 'Сильная слабость'], meds: ['Регидрон (отпаивание)', 'Энтеросорбент (Смекта / Энтеросгель)'], eff: 'partly', trig: ['Контакт дома (дети)'] });
+      add('tanya', 53, { sev: 2, cats: ['gi'], tcat: 'norm', syms: ['Тошнота', 'Нет аппетита', 'Сильная слабость'], meds: ['Регидрон (отпаивание)', 'Пробиотик'], eff: 'yes', trig: ['Контакт дома (дети)'] });
+
+      add('vera', 53, { sev: 3, cats: ['gi'], tcat: 'sub', tval: '37,3', syms: ['Жидкий стул', 'Беспокоит животик', 'Отказ от еды'], meds: ['Отпаивание (Адиарин Регидро)', 'Сорбент (Смекта)'], eff: 'yes', trig: ['Контакт дома (Миша / взрослые)'] });
+      add('vera', 52, { sev: 1, cats: ['gi'], tcat: 'norm', syms: ['Жидкий стул'], meds: ['Пробиотик'], eff: 'yes', trig: [] });
+
+      // Misha ear/throat episode (~34 days ago) with pediatrician visit
+      add('misha', 34, { sev: 4, cats: ['ent', 'orvi'], tcat: 'high', tval: '38,8', syms: ['Боль в ухе', 'Заложенность носа', 'Боль в горле'], meds: ['Ибупрофен (Нурофен детский)', 'Ушные капли', 'Сосудосуживающие (детские)'], eff: 'partly', trig: ['Садик / кружки', 'Переохлаждение'], note: 'Осмотр ЛОР — острый катаральный отит' });
+      add('misha', 33, { sev: 3, cats: ['ent'], tcat: 'mod', tval: '37,8', syms: ['Боль в ухе', 'Заложенность носа'], meds: ['Ибупрофен (Нурофен детский)', 'Ушные капли', 'Антибиотик'], abx: 'Амоксициллин, день 1', eff: 'yes', trig: [] });
+      add('misha', 32, { sev: 2, cats: ['ent'], tcat: 'norm', syms: ['Заложенность носа'], meds: ['Промывание носа (физраствор)', 'Антибиотик'], abx: 'Амоксициллин, день 2', eff: 'yes', trig: [] });
+
+      // Wave 3 (~11 days ago): Misha -> Vera (+2d) -> Tanya (+3d)
+      add('misha', 11, { sev: 3, cats: ['orvi'], tcat: 'mod', tval: '37,9', syms: ['Насморк', 'Сухой кашель', 'Боль в горле'], meds: ['Промывание носа (физраствор)', 'Ибупрофен (Нурофен детский)'], eff: 'yes', trig: ['Садик / кружки'] });
+      add('misha', 10, { sev: 2, cats: ['orvi'], tcat: 'sub', tval: '37,2', syms: ['Насморк', 'Влажный кашель'], meds: ['Промывание носа (физраствор)'], eff: 'yes', trig: [] });
+      add('misha', 9,  { sev: 1, cats: ['orvi'], tcat: 'norm', syms: ['Влажный кашель'], meds: [], eff: '', trig: [] });
+
+      add('vera', 9,  { sev: 3, cats: ['orvi'], tcat: 'mod', tval: '38,2', syms: ['Насморк / сопли', 'Заложенность носа', 'Капризность / плач'], meds: ['Парацетамол (сироп / свечи)', 'Физраствор / Аквамарис в нос', 'Аспиратор (очищение носа)'], eff: 'yes', trig: ['Контакт дома (Миша / взрослые)'] });
+      add('vera', 8,  { sev: 2, cats: ['orvi'], tcat: 'sub', tval: '37,3', syms: ['Насморк / сопли', 'Кашель'], meds: ['Физраствор / Аквамарис в нос'], eff: 'yes', trig: [] });
+
+      add('tanya', 8, { sev: 3, cats: ['orvi', 'ent'], tcat: 'sub', tval: '37,4', syms: ['Боль/першение в горле', 'Насморк / заложенность', 'Головная боль'], meds: ['Пастилки / спрей для горла', 'Промывание носа (солевой р-р)', 'Ибупрофен (Нурофен)'], eff: 'yes', trig: ['Контакт дома (дети)', 'Сильная усталость'] });
+      add('tanya', 7, { sev: 2, cats: ['orvi'], tcat: 'norm', syms: ['Насморк / заложенность', 'Тяжесть в пазухах'], meds: ['Промывание носа (солевой р-р)', 'Назальный стероид (мометазон)'], eff: 'yes', trig: ['Контакт дома (дети)'] });
+
+      // Recent day for Tanya (2 days ago) so active indicator & quick copy can be seen
+      add('tanya', 2, { sev: 2, cats: ['head'], tcat: 'norm', syms: ['Головная боль', 'Тошнота'], meds: ['Триптан (от мигрени)'], eff: 'yes', trig: ['Недосып', 'Сильная усталость'], note: 'Плохо спала ночью с Верой' });
+
+      return ds;
+    }
+
+    // ==================== ENTRY FORM RENDERING & ACTIONS ====================
+    function loadEntryIntoForm(dateStr) {
+      const p = activeProfile;
+      if (p === 'family') return;
+      const list = activeData().entries[p] || [];
+      const existing = list.find(e => e.date === dateStr);
+      if (existing) {
+        formState = {
+          date: existing.date,
+          severity: existing.severity || 3,
+          cats: existing.cats ? [...existing.cats] : ['orvi'],
+          tempCat: existing.tempCat || 'norm',
+          tempVal: existing.tempVal || '',
+          syms: [...(existing.syms || [])],
+          meds: [...(existing.meds || [])],
+          abxNote: existing.abxNote || '',
+          effect: existing.effect || '',
+          triggers: [...(existing.triggers || [])],
+          note: existing.note || ''
+        };
+      } else {
+        const autoTrigs = (p === 'tanya' && isDateInCycleWindow(dateStr)) ? ['Дни цикла'] : [];
+        formState = {
+          date: dateStr,
+          severity: 3,
+          cats: ['orvi'],
+          tempCat: 'norm',
+          tempVal: '',
+          syms: [],
+          meds: [],
+          abxNote: '',
+          effect: '',
+          triggers: autoTrigs,
+          note: ''
+        };
+      }
+      renderForm(!!existing);
+    }
+
+    function renderForm(isEditing) {
+      const p = activeProfile;
+      if (p === 'family') return;
+      const cfg = PROFILES[p];
+      const data = activeData();
+
+      document.getElementById('entryProfilePill').textContent = cfg.name;
+      document.getElementById('medFieldTitle').textContent = cfg.medPrompt;
+      document.getElementById('entryHeading').textContent = isEditing
+        ? `Запись за ${fmtDMY(formState.date)}`
+        : 'Отметить день недомогания';
+
+      // Edit banner
+      const editBanner = document.getElementById('editBanner');
+      editBanner.hidden = !isEditing;
+      if (isEditing) {
+        document.getElementById('editBannerTxt').textContent = `На ${fmtDMY(formState.date)} уже есть запись — изменения обновят её`;
+      }
+      document.getElementById('deleteEntryBtn').hidden = !isEditing;
+
+      // Quick continue yesterday banner (only when NOT editing and yesterday has an entry)
+      const yDate = addDays(formState.date, -1);
+      const yEntry = (data.entries[p] || []).find(e => e.date === yDate);
+      const contBanner = document.getElementById('continueBanner');
+      if (!isEditing && yEntry) {
+        contBanner.hidden = false;
+        const c = primaryCat(yEntry);
+        document.getElementById('continueTitle').textContent = `Продолжается состояние от ${fmtShort(yDate)}?`;
+        document.getElementById('continueDesc').textContent = `${c.name}: ${(yEntry.syms || []).slice(0, 3).join(', ') || 'без симптомов'}`;
+      } else {
+        contBanner.hidden = true;
+      }
+
+      // Cycle quick card (Tanya only)
+      const cycCard = document.getElementById('cycleQuickCard');
+      if (p === 'tanya' && data.cycle && data.cycle.enabled) {
+        cycCard.hidden = false;
+        const st = getCycleStats(data.cycle);
+        const cd = getCycleDay(formState.date);
+        const inWin = isCycleWindow(cd, st.effectiveLen);
+        document.getElementById('cycleQuickInfo').textContent = cd
+          ? `${cd}-й день из ~${st.effectiveLen}${inWin ? ' (окно ПМС/менструации)' : ''}${st.nextDate ? ' · след. ~' + fmtShort(st.nextDate) : ''}`
+          : 'укажите дату начала в разделе «Врачу»';
+      } else {
+        cycCard.hidden = true;
+      }
+
+      // Date controls
+      document.getElementById('fDate').value = formState.date;
+      document.getElementById('dateDowLbl').textContent = DOW_FULL[dowIdx(formState.date)];
+      const tStr = todayStr();
+      document.querySelectorAll('.quick-date-btn').forEach(btn => {
+        const off = Number(btn.dataset.offset);
+        btn.classList.toggle('active', addDays(tStr, off) === formState.date);
+      });
+
+      // Severity
+      document.querySelectorAll('#sevGrid .sev-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.sev) === formState.severity);
+      });
+      document.getElementById('sevHint').textContent = SEV_LABELS[formState.severity];
+
+      // Categories
+      document.getElementById('catGrid').innerHTML = CATEGORIES.map(c => {
+        const on = formState.cats.includes(c.id);
+        return `<button type="button" class="cat-btn ${on ? 'active' : ''}" data-cat="${c.id}">
+          <span class="cdot" style="background:${c.color}"></span>${c.icon} ${c.name}
+        </button>`;
+      }).join('');
+
+      // Temperature
+      document.querySelectorAll('#tempChips .chip').forEach(ch => {
+        ch.classList.toggle('active', ch.dataset.tcat === formState.tempCat);
+      });
+      document.getElementById('fTempVal').value = formState.tempVal;
+
+      // Symptoms grouped + custom
+      const customSyms = data.customSyms[p] || [];
+      let symHtml = cfg.symGroups.map(g => `
+        <div class="group-lbl">${g.title}</div>
+        <div class="chips-wrap">
+          ${g.items.map(s => `<button type="button" class="chip ${formState.syms.includes(s) ? 'active' : ''}" data-sym="${esc(s)}">${esc(s)}</button>`).join('')}
+        </div>
+      `).join('');
+      if (customSyms.length) {
+        symHtml += `<div class="group-lbl">Свои симптомы</div><div class="chips-wrap">` +
+          customSyms.map(s => `<button type="button" class="chip ${formState.syms.includes(s) ? 'active' : ''}" data-sym="${esc(s)}">${esc(s)}</button>`).join('') +
+          `</div>`;
+      }
+      symHtml += `<div style="margin-top:8px;"><button type="button" class="chip chip-add" id="openCustomSym">+ Свой симптом</button></div>`;
+      document.getElementById('symGroups').innerHTML = symHtml;
+      document.getElementById('symCountLbl').textContent = formState.syms.length ? `выбрано: ${formState.syms.length}` : 'выберите симптомы';
+
+      // Medications grouped + custom
+      const customMeds = data.customMeds[p] || [];
+      const noMed = formState.meds.length === 0;
+      let medHtml = `<div class="chips-wrap" style="margin-bottom:8px;">
+        <button type="button" class="chip chip-soft ${noMed ? 'active' : ''}" id="noMedBtn">Ничего не принимали</button>
+      </div>`;
+      medHtml += cfg.medGroups.map(g => `
+        <div class="group-lbl">${g.title}</div>
+        <div class="chips-wrap">
+          ${g.items.map(m => `<button type="button" class="chip ${formState.meds.includes(m) ? 'active' : ''}" data-med="${esc(m)}">${esc(m)}</button>`).join('')}
+        </div>
+      `).join('');
+      if (customMeds.length) {
+        medHtml += `<div class="group-lbl">Своя аптечка</div><div class="chips-wrap">` +
+          customMeds.map(m => `<button type="button" class="chip ${formState.meds.includes(m) ? 'active' : ''}" data-med="${esc(m)}">${esc(m)}</button>`).join('') +
+          `</div>`;
+      }
+      medHtml += `<div style="margin-top:8px;"><button type="button" class="chip chip-add" id="openCustomMed">+ Свой препарат</button></div>`;
+      document.getElementById('medGroups').innerHTML = medHtml;
+      document.getElementById('medCountLbl').textContent = formState.meds.length ? `выбрано: ${formState.meds.length}` : 'ничего не выбрано';
+
+      // Antibiotic note
+      const hasAbx = formState.meds.includes('Антибиотик');
+      document.getElementById('abxBox').hidden = !hasAbx;
+      document.getElementById('fAbxNote').value = formState.abxNote;
+
+      // Effect box
+      const effBox = document.getElementById('effectBox');
+      effBox.hidden = formState.meds.length === 0;
+      document.querySelectorAll('#effectRow .eff-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.eff === formState.effect);
+      });
+
+      // Triggers
+      const autoCycTag = (p === 'tanya' && isDateInCycleWindow(formState.date) && formState.triggers.includes('Дни цикла'));
+      document.getElementById('trigWrap').innerHTML = cfg.triggers.map(tr =>
+        `<button type="button" class="chip chip-soft ${formState.triggers.includes(tr) ? 'active' : ''}" data-trig="${esc(tr)}">${esc(tr)}${(tr === 'Дни цикла' && autoCycTag) ? ' 🩸' : ''}</button>`
+      ).join('') + (autoCycTag ? `<div style="width:100%;font-size:11.3px;color:#be185d;margin-top:4px;">«Дни цикла» отмечено автоматически по календарю цикла (можно снять нажатием).</div>` : '');
+
+      // Note
+      document.getElementById('fNote').value = formState.note;
+    }
+
+    function saveCurrentEntry() {
+      if (isDemo) {
+        showToast('Сначала выйдите из режима примера, чтобы сохранять свои записи');
+        return;
+      }
+      const p = activeProfile;
+      if (p === 'family') return;
+      if (!formState.date) { showToast('Укажите дату'); return; }
+      if (!formState.cats.length) formState.cats = ['other'];
+
+      const entry = {
+        id: `${p}_${formState.date}`,
+        date: formState.date,
+        severity: formState.severity,
+        cats: [...formState.cats],
+        tempCat: formState.tempCat,
+        tempVal: document.getElementById('fTempVal').value.trim(),
+        syms: [...formState.syms],
+        meds: [...formState.meds],
+        abxNote: document.getElementById('fAbxNote').value.trim(),
+        effect: formState.meds.length ? (formState.effect || 'unclear') : '',
+        triggers: [...formState.triggers],
+        note: document.getElementById('fNote').value.trim()
+      };
+
+      const list = store.entries[p];
+      const idx = list.findIndex(e => e.date === entry.date);
+      if (idx >= 0) list[idx] = entry; else list.push(entry);
+      list.sort((a, b) => a.date.localeCompare(b.date));
+      saveStore();
+      updateHeaderAndIndicators();
+      renderForm(true);
+      showToast(`Сохранено для ${PROFILES[p].name} (${fmtShort(entry.date)}) ✓`);
+    }
+
+    function deleteCurrentEntry() {
+      if (isDemo) { showToast('В режиме примера удаление отключено'); return; }
+      const p = activeProfile;
+      const list = store.entries[p];
+      const idx = list.findIndex(e => e.date === formState.date);
+      if (idx >= 0) {
+        list.splice(idx, 1);
+        saveStore();
+        updateHeaderAndIndicators();
+        loadEntryIntoForm(formState.date);
+        showToast('Запись удалена');
+      }
+    }
+
+    // ==================== PATTERNS & VISUALIZATIONS ====================
+    function getCutoffDate(periodStr) {
+      if (periodStr === 'all') return null;
+      return addDays(todayStr(), -(Number(periodStr) - 1));
+    }
+
+    function buildCyclePromptCardHtml(prof) {
+      if (prof !== 'tanya' || isDemo) return '';
+      if (store.cycle && (store.cycle.enabled || store.cycle.promptDismissed)) return '';
+      return `
+        <div class="card" id="cyclePromptCard" style="background:linear-gradient(135deg,#fdf2f8,#ffffff);border-color:#fbcfe8;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <h2 class="card-title" style="color:#9d174d;">🩸 Учитывать цикл для поиска связей?</h2>
+            <button type="button" class="install-close" id="cycPromptDismiss" aria-label="Скрыть">×</button>
+          </div>
+          <p class="card-sub" style="margin:0 0 10px;color:#831843;">
+            Укажите дату начала последних месячных один раз — дневник сам рассчитает дни цикла, подстроит среднюю длину по новым отметкам и проверит связь с головной болью, тошнотой и слабостью.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 96px;gap:8px;margin-bottom:9px;">
+            <div>
+              <div style="font-size:11.5px;color:#9d174d;font-weight:650;margin-bottom:3px;">1-й день последних месячных</div>
+              <input type="date" class="input" id="cycPromptDate" value="${todayStr()}" style="padding:8px 10px;font-size:14px;background:#fff;">
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:#9d174d;font-weight:650;margin-bottom:3px;">Длина, дн.</div>
+              <input type="number" class="input" id="cycPromptLen" min="20" max="45" value="${store.cycle.length || 28}" style="padding:8px 10px;font-size:14px;background:#fff;">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="cycPromptEnable" style="background:#be185d;color:#fff;flex:1;">Включить учёт цикла</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cycPromptSkip" style="border-color:#fbcfe8;color:#9d174d;">Не нужно</button>
+          </div>
+        </div>`;
+    }
+
+    function bindCyclePromptEvents(root) {
+      const en = root.querySelector('#cycPromptEnable');
+      const skip = root.querySelector('#cycPromptSkip');
+      const dis = root.querySelector('#cycPromptDismiss');
+      if (en) {
+        en.addEventListener('click', () => {
+          const d = root.querySelector('#cycPromptDate').value;
+          const len = Number(root.querySelector('#cycPromptLen').value) || 28;
+          store.cycle.enabled = true;
+          store.cycle.length = Math.max(20, Math.min(45, len));
+          if (d && !store.cycle.starts.includes(d)) {
+            store.cycle.starts.push(d);
+            store.cycle.starts.sort();
+          }
+          saveStore();
+          loadEntryIntoForm(formState.date);
+          renderPatterns();
+          showToast('Учёт цикла включён ✓');
+        });
+      }
+      const dismissFn = () => {
+        store.cycle.promptDismissed = true;
+        saveStore();
+        renderPatterns();
+      };
+      if (skip) skip.addEventListener('click', dismissFn);
+      if (dis) dis.addEventListener('click', dismissFn);
+    }
+
+    function renderPatterns() {
+      const p = activeProfile;
+      if (p === 'family') return;
+      const out = document.getElementById('patternsContent');
+      const data = activeData();
+      const allEntries = data.entries[p] || [];
+      const cycPromptHtml = buildCyclePromptCardHtml(p);
+
+      if (!allEntries.length) {
+        out.innerHTML = `
+          ${cycPromptHtml}
+          <div class="card empty-state">
+            <div class="empty-ico">📊</div>
+            <h3>Здесь появятся закономерности</h3>
+            <p>Когда в дневнике ${PROFILES[p].name} появятся записи, приложение автоматически построит «Ковёр здоровья», склеит эпизоды в волны, найдёт связки симптомов и покажет, какие лекарства помогают лучше всего.</p>
+            <div class="btn-row" style="justify-content:center;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window._appSwitchTab('log')">+ Добавить первую запись</button>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window._appToggleDemo(true)">✨ Посмотреть на примере</button>
+            </div>
+          </div>`;
+        bindCyclePromptEvents(out);
+        return;
+      }
+
+      const cutoff = getCutoffDate(patternPeriod);
+      const entries = cutoff ? allEntries.filter(e => e.date >= cutoff) : [...allEntries];
+      const episodes = buildEpisodes(entries);
+      const totalSpanDays = patternPeriod === 'all'
+        ? Math.max(1, diffDays(allEntries[0].date, todayStr()) + 1)
+        : Number(patternPeriod);
+      const healthyPct = Math.max(0, Math.round(((totalSpanDays - entries.length) / totalSpanDays) * 100));
+      const avgEpLen = episodes.length ? (episodes.reduce((s, e) => s + e.spanDays, 0) / episodes.length) : 0;
+
+      // Average clear gap between episodes
+      let avgGap = null;
+      if (episodes.length >= 2) {
+        let sumGap = 0;
+        for (let i = 1; i < episodes.length; i++) {
+          sumGap += Math.max(0, diffDays(episodes[i - 1].end, episodes[i].start) - 1);
+        }
+        avgGap = sumGap / (episodes.length - 1);
+      }
+
+      const medDays = entries.filter(e => e.meds && e.meds.length).length;
+      const feverDays = entries.filter(hasFever).length;
+
+      // Analgesic frequency check for Tanya (last 30 days)
+      let analgesicWarnHtml = '';
+      if (p === 'tanya') {
+        const c30 = addDays(todayStr(), -29);
+        const analgesics = new Set(['Ибупрофен (Нурофен)', 'Парацетамол', 'Напроксен', 'Кетопрофен / Дексалгин', 'Триптан (от мигрени)']);
+        const aDays = allEntries.filter(e => e.date >= c30 && (e.meds || []).some(m => analgesics.has(m))).length;
+        if (aDays >= 10) {
+          analgesicWarnHtml = `
+            <div class="banner banner-warn">
+              <span class="banner-icon">💊</span>
+              <div><strong>Частый приём обезболивающих:</strong> за последние 30 дней отмечено <strong>${aDays} дн.</strong> с обезболивающими или триптанами. Если головные боли частые, стоит обсудить с врачом профилактическую терапию (чтобы не развивалась лекарственно-индуцированная головная боль).</div>
+            </div>`;
+        }
+      }
+
+      // Build automatic smart insights
+      const insights = computeInsights(p, entries, episodes, data, cutoff);
+
+      // Determine Heatmap weeks count
+      const hmDays = patternPeriod === '30' ? 42 : (patternPeriod === '90' ? 91 : (patternPeriod === '180' ? 182 : 364));
+
+      out.innerHTML = `
+        ${cycPromptHtml}
+        ${analgesicWarnHtml}
+
+        <!-- KPI Summary -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val ok">${healthyPct}%</div>
+            <div class="kpi-lbl">Здоровых дней</div>
+            <div class="kpi-hint">недомоганий: ${entries.length} из ${totalSpanDays} дн.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val accent">${episodes.length}</div>
+            <div class="kpi-lbl">Эпизодов болезни</div>
+            <div class="kpi-hint">${episodes.length ? 'в среднем ' + numRu(avgEpLen) + ' дн.' : 'нет за период'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${avgGap !== null ? numRu(avgGap) + ' дн.' : '—'}</div>
+            <div class="kpi-lbl">Светлый промежуток</div>
+            <div class="kpi-hint">в среднем между эпизодами</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val ${feverDays ? 'warn' : ''}">${medDays}</div>
+            <div class="kpi-lbl">Дней с лекарствами</div>
+            <div class="kpi-hint">с температурой ≥ 37,5°: ${feverDays}</div>
+          </div>
+        </div>
+
+        <!-- 1. Smart Insights -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Найденные закономерности</h2>
+            <span class="pill-mini" style="background:var(--accent-soft);color:var(--accent);">Авто-анализ</span>
+          </div>
+          ${insights.length ? insights.map(ins => `
+            <div class="insight-item">
+              <div class="insight-ico">${ins.icon}</div>
+              <div>${ins.html}</div>
+            </div>
+          `).join('') : `<p class="card-sub" style="margin:0;">За выбранный период пока мало записей для выводов — переключите период на «6 месяцев» или «Всё время».</p>`}
+        </div>
+
+        <!-- 2. Interactive Health Carpet (Heatmap) -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Ковёр здоровья</h2>
+            <span style="font-size:11.5px;color:var(--muted);">нажмите на любой день</span>
+          </div>
+          <p class="card-sub">Каждая клетка — один день; строки — дни недели (Пн–Вс). Переключайте фильтры, чтобы «подсветить» скрытый ритм.</p>
+          <div class="chips-scroll" id="hmFilterChips">
+            <button class="chip chip-soft ${hmFilter === 'all' ? 'active' : ''}" data-hm="all">Все</button>
+            <button class="chip chip-soft ${hmFilter === 'orvi' ? 'active' : ''}" data-hm="orvi">🤧 ОРВИ</button>
+            <button class="chip chip-soft ${hmFilter === 'gi' ? 'active' : ''}" data-hm="gi">🤢 ЖКТ</button>
+            <button class="chip chip-soft ${hmFilter === 'head' ? 'active' : ''}" data-hm="head">⚡ Голова</button>
+            <button class="chip chip-soft ${hmFilter === 'ent' ? 'active' : ''}" data-hm="ent">🤒 ЛОР</button>
+            <button class="chip chip-soft ${hmFilter === 'fever' ? 'active' : ''}" data-hm="fever">🌡️ ≥ 37,5°</button>
+            <button class="chip chip-soft ${hmFilter === 'meds' ? 'active' : ''}" data-hm="meds">💊 Лекарства</button>
+            ${(p === 'tanya' && data.cycle && data.cycle.enabled) ? `<button class="chip chip-soft ${hmFilter === 'cycle' ? 'active' : ''}" data-hm="cycle">🩸 Окно цикла</button>` : ''}
+          </div>
+          ${buildHeatmapHtml(p, allEntries, hmDays)}
+        </div>
+
+        <!-- 3. Correlation Lens ("Что ходит вместе?") -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Линза связей: что ходит вместе?</h2>
+          </div>
+          <p class="card-sub">Нажмите на симптом — увидите, какие другие симптомы, триггеры и лекарства чаще всего совпадают с ним в одни и те же дни.</p>
+          ${buildCorrelationLensHtml(p, entries)}
+        </div>
+
+        <!-- 4. Rhythms: Monthly / Day of Week / Cycle -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Ритмы и периодичность</h2>
+          </div>
+          <div class="seg-row" id="rhythmSeg">
+            <button type="button" class="seg-btn ${rhythmMode === 'months' ? 'active' : ''}" data-rm="months">По месяцам</button>
+            <button type="button" class="seg-btn ${rhythmMode === 'dow' ? 'active' : ''}" data-rm="dow">Дни недели</button>
+            ${p === 'tanya' ? `<button type="button" class="seg-btn ${rhythmMode === 'cycle' ? 'active' : ''}" data-rm="cycle">По циклу</button>` : ''}
+          </div>
+          <div id="rhythmChartBox">${buildRhythmChartHtml(p, entries, allEntries)}</div>
+          <div class="chart-tip" id="rhythmTip">Нажмите на столбец или точку графика для подробностей</div>
+        </div>
+
+        <!-- 5. Episode Waves -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Волны эпизодов</h2>
+            <span class="pill-mini" style="background:#ecfdf5;color:#059669;">Светлые паузы</span>
+          </div>
+          <p class="card-sub">Соседние дни недомогания объединены в целостные эпизоды; высота столбиков внутри — тяжесть от 1 до 5.</p>
+          ${buildEpisodeWavesHtml(p, episodes)}
+        </div>
+
+        <!-- 6. Medication Effectiveness -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Эффективность аптечки</h2>
+          </div>
+          <p class="card-sub">Показывает, какие средства реально помогали, а какие работали слабо.</p>
+          ${buildMedEffectivenessHtml(entries)}
+        </div>
+      `;
+
+      // Scroll heatmap to latest (right end)
+      const hmSc = out.querySelector('.hm-scroll');
+      if (hmSc) hmSc.scrollLeft = hmSc.scrollWidth;
+
+      bindPatternEvents(out, p, entries);
+    }
+
+    function computeInsights(prof, entries, episodes, data, cutoff) {
+      const res = [];
+      if (!entries.length) return res;
+
+      // 1. Leading category
+      const catCnt = {};
+      entries.forEach(e => (e.cats || ['other']).forEach(c => { catCnt[c] = (catCnt[c] || 0) + 1; }));
+      const topCat = Object.entries(catCnt).sort((a, b) => b[1] - a[1])[0];
+      if (topCat) {
+        const c = CAT_MAP[topCat[0]] || CAT_MAP.other;
+        const pct = Math.round((topCat[1] / entries.length) * 100);
+        res.push({
+          icon: c.icon,
+          html: `<strong>Ведущая причина:</strong> ${c.full} — встречается в <strong>${topCat[1]} из ${entries.length} дн. (${pct}%)</strong>.`
+        });
+      }
+
+      // 2. Strongest symptom pair (including special headache + nausea clinical pearl!)
+      const symDays = {};
+      entries.forEach(e => (e.syms || []).forEach(s => { symDays[s] = (symDays[s] || 0) + 1; }));
+      const pairCnt = {};
+      entries.forEach(e => {
+        const s = [...new Set(e.syms || [])];
+        for (let i = 0; i < s.length; i++) {
+          for (let j = i + 1; j < s.length; j++) {
+            const k = s[i] < s[j] ? `${s[i]}|||${s[j]}` : `${s[j]}|||${s[i]}`;
+            pairCnt[k] = (pairCnt[k] || 0) + 1;
+          }
+        }
+      });
+      // Special check: Тошнота + Головная боль
+      const nauseaCnt = symDays['Тошнота'] || 0;
+      const headNausea = entries.filter(e => (e.syms || []).includes('Тошнота') && ((e.syms || []).includes('Головная боль') || (e.syms || []).includes('Пульсация / мигрень'))).length;
+      if (prof === 'tanya' && nauseaCnt >= 2 && headNausea / nauseaCnt >= 0.5) {
+        res.push({
+          icon: '🧠',
+          html: `<strong>Важная связка:</strong> тошнота в <strong>${Math.round(headNausea / nauseaCnt * 100)}%</strong> случаев (${headNausea} из ${nauseaCnt} дн.) сопровождалась головной болью — это часто указывает на мигренозный механизм, а не на кишечную инфекцию.`
+        });
+      } else {
+        const bestPair = Object.entries(pairCnt).filter(([, v]) => v >= 2).sort((a, b) => b[1] - a[1])[0];
+        if (bestPair) {
+          const [s1, s2] = bestPair[0].split('|||');
+          res.push({
+            icon: '🔗',
+            html: `<strong>Устойчивая пара симптомов:</strong> «${esc(s1)}» и «${esc(s2)}» совпадали вместе в <strong>${bestPair[1]} дн.</strong>`
+          });
+        }
+      }
+
+      // 3. Cycle correlation for Tanya
+      if (prof === 'tanya' && data.cycle && data.cycle.enabled && data.cycle.starts.length && entries.length >= 3) {
+        const st = getCycleStats(data.cycle);
+        const inWin = entries.filter(e => isCycleWindow(getCycleDay(e.date), st.effectiveLen));
+        const headInWin = inWin.filter(e => (e.cats || []).includes('head') || (e.syms || []).includes('Головная боль') || (e.syms || []).includes('Тошнота'));
+        const ratio = inWin.length / entries.length;
+        // Expected random window is ~6/28 = 21%
+        if (inWin.length >= 2 && ratio >= 0.35) {
+          res.push({
+            icon: '🩸',
+            html: `<strong>Связь с циклом:</strong> <strong>${inWin.length} из ${entries.length} дн. (${Math.round(ratio * 100)}%)</strong> приходятся на окно вокруг начала менструации (${st.effectiveLen - 2}–3-й дни)${headInWin.length ? `, из них ${headInWin.length} — с головной болью или тошнотой` : ''}.`
+          });
+        }
+      }
+
+      // 4. Family contagion correlation
+      const chains = detectFamilyChains(data, cutoff);
+      const myInfected = chains.filter(ch => ch.members.slice(1).some(m => m.prof === prof));
+      const myStarted = chains.filter(ch => ch.members[0].prof === prof);
+      if (myInfected.length) {
+        const sources = {};
+        myInfected.forEach(ch => { const s = PROFILES[ch.members[0].prof].name; sources[s] = (sources[s] || 0) + 1; });
+        const topSrc = Object.entries(sources).sort((a, b) => b[1] - a[1])[0];
+        res.push({
+          icon: '🏠',
+          html: `<strong>Семейный след:</strong> в <strong>${myInfected.length}</strong> эпизодах симптомы начинались через 1–5 дней после болезни в доме (чаще первым заболевал <strong>${topSrc[0]}</strong>). Подробности — во вкладке «Семья».`
+        });
+      } else if (myStarted.length) {
+        res.push({
+          icon: '🏠',
+          html: `<strong>Семейный след:</strong> ${PROFILES[prof].name} чаще открывал(а) домашнюю волну инфекций — <strong>${myStarted.length} раз(а)</strong> за период.`
+        });
+      }
+
+      // 5. Top trigger (auto-includes 'Дни цикла' for Tanya when date falls in cycle window)
+      const trigCnt = {};
+      entries.forEach(e => {
+        const set = new Set(e.triggers || []);
+        if (prof === 'tanya' && isDateInCycleWindow(e.date)) set.add('Дни цикла');
+        set.forEach(tr => { trigCnt[tr] = (trigCnt[tr] || 0) + 1; });
+      });
+      const topTrig = Object.entries(trigCnt).sort((a, b) => b[1] - a[1])[0];
+      if (topTrig && topTrig[1] >= 2) {
+        res.push({
+          icon: '🧭',
+          html: `<strong>Частый предшественник:</strong> «${esc(topTrig[0])}» отмечен в <strong>${topTrig[1]} дн. (${Math.round(topTrig[1] / entries.length * 100)}%)</strong>.`
+        });
+      }
+
+      // 6. Best medication
+      const medStats = {};
+      entries.forEach(e => {
+        (e.meds || []).forEach(m => {
+          if (!medStats[m]) medStats[m] = { total: 0, yes: 0 };
+          medStats[m].total++;
+          if (e.effect === 'yes') medStats[m].yes++;
+        });
+      });
+      const bestMed = Object.entries(medStats)
+        .filter(([, st]) => st.total >= 2)
+        .sort((a, b) => (b[1].yes / b[1].total) - (a[1].yes / a[1].total) || b[1].total - a[1].total)[0];
+      if (bestMed) {
+        res.push({
+          icon: '💊',
+          html: `<strong>Лучший отклик в аптечке:</strong> «${esc(bestMed[0])}» — помогло в <strong>${Math.round(bestMed[1].yes / bestMed[1].total * 100)}%</strong> применений (${bestMed[1].yes} из ${bestMed[1].total}).`
+        });
+      }
+
+      return res.slice(0, 5);
+    }
+
+    function buildHeatmapHtml(prof, allEntries, daysCount) {
+      const byDate = Object.fromEntries(allEntries.map(e => [e.date, e]));
+      const tStr = todayStr();
+      const tDate = parseDate(tStr);
+      // Align start to Monday
+      const rawStart = new Date(tDate);
+      rawStart.setDate(rawStart.getDate() - (daysCount - 1));
+      const startDow = (rawStart.getDay() + 6) % 7;
+      rawStart.setDate(rawStart.getDate() - startDow);
+
+      const cols = [];
+      let cur = new Date(rawStart);
+      let prevMon = -1;
+      while (cur <= tDate || cur.getDay() !== 1) {
+        const week = [];
+        let monLabel = '';
+        for (let r = 0; r < 7; r++) {
+          const ds = toDateStr(cur);
+          if (r === 0 && cur.getMonth() !== prevMon) {
+            monLabel = MONTHS_SHORT[cur.getMonth()];
+            prevMon = cur.getMonth();
+          }
+          week.push({ ds, isFuture: ds > tStr, isToday: ds === tStr, entry: byDate[ds] || null });
+          cur.setDate(cur.getDate() + 1);
+        }
+        cols.push({ monLabel, week });
+        if (cur > tDate && ((cur.getDay() + 6) % 7) === 0) break;
+      }
+
+      const data = activeData();
+      const showCycle = prof === 'tanya' && data.cycle && data.cycle.enabled;
+      const effLen = showCycle ? getCycleStats(data.cycle).effectiveLen : 28;
+
+      const colsHtml = cols.map(col => {
+        const cells = col.week.map(cell => {
+          if (cell.isFuture) return `<span class="hm-cell future"></span>`;
+          const e = cell.entry;
+          const cycDay = showCycle ? getCycleDay(cell.ds) : null;
+          const inCyc = showCycle && isCycleWindow(cycDay, effLen);
+
+          let style = '';
+          let dimmed = false;
+          let inner = '';
+          if (e) {
+            const c = primaryCat(e);
+            const alpha = [0, 0.35, 0.55, 0.75, 0.9, 1][e.severity || 3];
+            style = `background:${hexToRgba(c.color, alpha)};border-color:${c.color};`;
+            if (e.meds && e.meds.length) inner += `<span class="hm-med"></span>`;
+            if (hasFever(e)) inner += `<span class="hm-fev"></span>`;
+
+            if (hmFilter === 'orvi' && !(e.cats || []).includes('orvi')) dimmed = true;
+            if (hmFilter === 'gi' && !(e.cats || []).includes('gi')) dimmed = true;
+            if (hmFilter === 'head' && !(e.cats || []).includes('head')) dimmed = true;
+            if (hmFilter === 'ent' && !(e.cats || []).includes('ent')) dimmed = true;
+            if (hmFilter === 'fever' && !hasFever(e)) dimmed = true;
+            if (hmFilter === 'meds' && !(e.meds && e.meds.length)) dimmed = true;
+            if (hmFilter === 'cycle' && !inCyc) dimmed = true;
+          } else {
+            if (hmFilter === 'cycle' && !inCyc) dimmed = true;
+          }
+
+          const cls = [
+            'hm-cell',
+            cell.isToday ? 'today' : '',
+            dimmed ? 'dimmed' : '',
+            inCyc ? 'cycle-day' : ''
+          ].filter(Boolean).join(' ');
+
+          return `<button type="button" class="${cls}" style="${style}" data-hmdate="${cell.ds}" title="${fmtDMY(cell.ds)}">${inner}</button>`;
+        }).join('');
+        return `<div class="hm-col"><span class="hm-mon">${col.monLabel}</span>${cells}</div>`;
+      }).join('');
+
+      return `
+        <div class="hm-scroll">
+          <div class="hm-wrap">
+            <div class="hm-dows"><span></span>${DOW_SHORT.map(d => `<span>${d}</span>`).join('')}</div>
+            <div class="hm-grid">${colsHtml}</div>
+          </div>
+        </div>
+        <div class="hm-legend">
+          <span><i class="hm-sw" style="background:#efeee9"></i>Здоровый</span>
+          <span><i class="hm-sw" style="background:var(--cat-orvi)"></i>ОРВИ</span>
+          <span><i class="hm-sw" style="background:var(--cat-gi)"></i>ЖКТ</span>
+          <span><i class="hm-sw" style="background:var(--cat-head)"></i>Голова</span>
+          <span><i class="hm-sw" style="background:var(--cat-ent)"></i>ЛОР</span>
+          <span><i class="hm-sw" style="background:var(--cat-other)"></i>Другое</span>
+          <span><i class="hm-sw" style="background:#fde047;border-radius:50%"></i>≥ 37,5°</span>
+          <span><i class="hm-sw" style="background:#94a3b8;border-radius:50%"></i>Лекарства</span>
+          ${showCycle ? `<span><i class="hm-sw" style="background:#fff;border:1.5px solid #f472b6"></i>Окно цикла</span>` : ''}
+        </div>`;
+    }
+
+    function hexToRgba(hex, a) {
+      const m = hex.replace('#', '');
+      const r = parseInt(m.slice(0, 2), 16), g = parseInt(m.slice(2, 4), 16), b = parseInt(m.slice(4, 6), 16);
+      return `rgba(${r},${g},${b},${a})`;
+    }
+
+    function buildCorrelationLensHtml(prof, entries) {
+      const symCnt = {};
+      entries.forEach(e => (e.syms || []).forEach(s => { symCnt[s] = (symCnt[s] || 0) + 1; }));
+      const rankedSyms = Object.entries(symCnt).sort((a, b) => b[1] - a[1]);
+      if (!rankedSyms.length) return `<p class="card-sub" style="margin:0;">Отмечайте симптомы в записях, чтобы увидеть их сочетания.</p>`;
+
+      if (!selectedCorrSym || !symCnt[selectedCorrSym]) {
+        selectedCorrSym = rankedSyms[0][0];
+      }
+      const focusEntries = entries.filter(e => (e.syms || []).includes(selectedCorrSym));
+      const total = focusEntries.length;
+
+      const coSyms = {}, coTrigs = {}, coMeds = {};
+      focusEntries.forEach(e => {
+        (e.syms || []).forEach(s => { if (s !== selectedCorrSym) coSyms[s] = (coSyms[s] || 0) + 1; });
+        const trSet = new Set(e.triggers || []);
+        if (prof === 'tanya' && isDateInCycleWindow(e.date)) trSet.add('Дни цикла');
+        trSet.forEach(tr => { coTrigs[tr] = (coTrigs[tr] || 0) + 1; });
+        (e.meds || []).forEach(m => {
+          if (!coMeds[m]) coMeds[m] = { n: 0, yes: 0 };
+          coMeds[m].n++;
+          if (e.effect === 'yes') coMeds[m].yes++;
+        });
+      });
+
+      const topCoSyms = Object.entries(coSyms).sort((a, b) => b[1] - a[1]).slice(0, 5);
+      const topCoTrigs = Object.entries(coTrigs).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const topCoMeds = Object.entries(coMeds).sort((a, b) => b[1].n - a[1].n).slice(0, 4);
+
+      const renderBars = (list, color) => list.length ? list.map(([lbl, cnt]) => {
+        const pct = Math.round((cnt / total) * 100);
+        return `<div class="bar-row">
+          <div class="bar-lbl" title="${esc(lbl)}">${esc(lbl)}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${color};"></div></div>
+          <div class="bar-val">${pct}%</div>
+        </div>`;
+      }).join('') : `<div style="font-size:12.5px;color:var(--muted);">Пока нет устойчивых совпадений</div>`;
+
+      return `
+        <div class="chips-scroll" id="corrSymChips" style="margin-bottom:10px;">
+          ${rankedSyms.slice(0, 10).map(([s, cnt]) =>
+            `<button type="button" class="chip ${s === selectedCorrSym ? 'active' : ''}" data-csym="${esc(s)}">${esc(s)} <span style="opacity:.75;">(${cnt})</span></button>`
+          ).join('')}
+        </div>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;">
+          Симптом <strong>«${esc(selectedCorrSym)}»</strong> встречался в <strong>${total} дн.</strong> — вот что чаще всего было рядом:
+        </div>
+        <div class="corr-box">
+          <div class="corr-col">
+            <div class="corr-col-h">Сопутствующие симптомы</div>
+            ${renderBars(topCoSyms, 'var(--accent)')}
+          </div>
+          <div class="corr-col">
+            <div class="corr-col-h">Предшественники и контекст</div>
+            ${renderBars(topCoTrigs, '#d97706')}
+          </div>
+        </div>
+        ${topCoMeds.length ? `
+          <div class="corr-col" style="margin-top:10px;">
+            <div class="corr-col-h">Что принимали при симптоме «${esc(selectedCorrSym)}»</div>
+            ${topCoMeds.map(([m, st]) => {
+              const effPct = Math.round((st.yes / st.n) * 100);
+              return `<div class="bar-row">
+                <div class="bar-lbl" title="${esc(m)}">${esc(m)}</div>
+                <div class="bar-track"><div class="bar-fill" style="width:${Math.round((st.n / total) * 100)}%;background:#10b981;"></div></div>
+                <div class="bar-val">${st.n}× (${effPct}% ✓)</div>
+              </div>`;
+            }).join('')}
+          </div>` : ''}
+      `;
+    }
+
+    function buildRhythmChartHtml(prof, entries, allEntries) {
+      if (rhythmMode === 'months') {
+        // Last 6 months (or 12 if year/all)
+        const count = (patternPeriod === '365' || patternPeriod === 'all') ? 12 : 6;
+        const now = new Date();
+        const months = [];
+        for (let i = count - 1; i >= 0; i--) {
+          const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+          const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+          months.push({ key, label: MONTHS_SHORT[d.getMonth()], cats: { orvi: 0, gi: 0, head: 0, ent: 0, other: 0 }, total: 0 });
+        }
+        const mMap = Object.fromEntries(months.map(m => [m.key, m]));
+        allEntries.forEach(e => {
+          const m = mMap[e.date.slice(0, 7)];
+          if (m) {
+            const c = primaryCat(e).id;
+            m.cats[c] = (m.cats[c] || 0) + 1;
+            m.total++;
+          }
+        });
+        const maxVal = Math.max(4, ...months.map(m => m.total));
+        const W = Math.max(320, months.length * 46), H = 165, padB = 26, padT = 22, barW = Math.min(28, Math.floor((W - 36) / months.length) - 10);
+        const plotH = H - padB - padT;
+
+        let bars = '';
+        months.forEach((m, idx) => {
+          const x = 20 + idx * ((W - 36) / months.length) + 6;
+          let y = H - padB;
+          ['orvi', 'gi', 'head', 'ent', 'other'].forEach(cid => {
+            const v = m.cats[cid] || 0;
+            if (!v) return;
+            const bh = (v / maxVal) * plotH;
+            y -= bh;
+            bars += `<rect x="${x}" y="${y}" width="${barW}" height="${Math.max(2, bh)}" rx="3" fill="${CAT_MAP[cid].color}" opacity="0.88" class="rm-bar" data-tip="${esc(m.label)}: всего ${m.total} дн. (ОРВИ: ${m.cats.orvi}, ЖКТ: ${m.cats.gi}, Голова: ${m.cats.head}, ЛОР: ${m.cats.ent}, др.: ${m.cats.other})" style="cursor:pointer"/>`;
+          });
+          if (m.total > 0) {
+            bars += `<text x="${x + barW / 2}" y="${y - 5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#17202a">${m.total}</text>`;
+          }
+          bars += `<text x="${x + barW / 2}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="#6b7280">${m.label}</text>`;
+        });
+
+        return `<div class="svg-box"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W, 320)}px">
+          <line x1="14" y1="${H - padB}" x2="${W - 10}" y2="${H - padB}" stroke="#e5e7eb"/>
+          ${bars}
+        </svg></div>`;
+      }
+
+      if (rhythmMode === 'dow') {
+        const cnt = [0, 0, 0, 0, 0, 0, 0];
+        entries.forEach(e => { cnt[dowIdx(e.date)]++; });
+        const maxVal = Math.max(3, ...cnt);
+        const W = 340, H = 155, padB = 26, padT = 22, plotH = H - padB - padT;
+        const bars = cnt.map((v, i) => {
+          const x = 18 + i * 45;
+          const bh = (v / maxVal) * plotH;
+          const y = H - padB - bh;
+          const isPeak = v > 0 && v === Math.max(...cnt);
+          return `
+            <rect x="${x}" y="${y}" width="30" height="${Math.max(3, bh)}" rx="7" fill="${isPeak ? 'var(--accent)' : '#cbd5e1'}" class="rm-bar" data-tip="${DOW_FULL[i]}: ${v} дн. недомогания за выбранный период" style="cursor:pointer"/>
+            <text x="${x + 15}" y="${y - 6}" text-anchor="middle" font-size="11" font-weight="700" fill="${isPeak ? 'var(--accent)' : '#475569'}">${v || ''}</text>
+            <text x="${x + 15}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="${isPeak ? '700' : '500'}" fill="#475569">${DOW_SHORT[i]}</text>
+          `;
+        }).join('');
+        return `<div class="svg-box"><svg viewBox="0 0 ${W} ${H}">
+          <line x1="12" y1="${H - padB}" x2="${W - 12}" y2="${H - padB}" stroke="#e5e7eb"/>
+          ${bars}
+        </svg></div>`;
+      }
+
+      // Cycle Rhythm (Tanya)
+      const data = activeData();
+      if (!data.cycle || !data.cycle.enabled || !data.cycle.starts.length) {
+        return `<div style="padding:14px;text-align:center;font-size:13px;color:var(--muted);">
+          Включите учёт менструального цикла в разделе <strong>«Врачу»</strong>, чтобы увидеть, на какие дни цикла приходятся головные боли, тошнота и упадок сил.
+        </div>`;
+      }
+      const st = getCycleStats(data.cycle);
+      const L = st.effectiveLen;
+      const W = 360, H = 148, padL = 16, padR = 16, padB = 26, padT = 18;
+      const step = (W - padL - padR) / L;
+
+      // Shaded menstrual (1-5) and premenstrual (L-2..L) zones
+      const mensW = step * 5;
+      const pmsX = padL + (L - 3) * step;
+      const pmsW = step * 3;
+
+      const byCycleDay = {};
+      entries.forEach(e => {
+        const cd = getCycleDay(e.date);
+        if (!cd || cd > L) return;
+        if (!byCycleDay[cd]) byCycleDay[cd] = [];
+        byCycleDay[cd].push(e);
+      });
+
+      let dots = '';
+      Object.entries(byCycleDay).forEach(([cdStr, list]) => {
+        const cd = Number(cdStr);
+        const cx = padL + (cd - 0.5) * step;
+        list.forEach((e, idx) => {
+          const cy = H - padB - 14 - idx * 16;
+          const c = primaryCat(e);
+          const tip = `${cd}-й день цикла • ${fmtShort(e.date)} • ${c.name}: ${(e.syms || []).slice(0, 3).join(', ') || 'запись'}`;
+          dots += `<circle cx="${cx}" cy="${cy}" r="6" fill="${c.color}" stroke="#fff" stroke-width="1.5" class="rm-bar" data-tip="${esc(tip)}" style="cursor:pointer"/>`;
+        });
+      });
+
+      let ticks = '';
+      for (let d = 1; d <= L; d += 3) {
+        const x = padL + (d - 0.5) * step;
+        ticks += `<text x="${x}" y="${H - 8}" text-anchor="middle" font-size="10" fill="#6b7280">${d}</text>`;
+      }
+
+      return `<div class="svg-box"><svg viewBox="0 0 ${W} ${H}">
+        <rect x="${padL}" y="${padT}" width="${mensW}" height="${H - padB - padT}" rx="6" fill="#fce7f3" opacity="0.8"/>
+        <rect x="${pmsX}" y="${padT}" width="${pmsW}" height="${H - padB - padT}" rx="6" fill="#fdf2f8" stroke="#fbcfe8" stroke-dasharray="3 2"/>
+        <text x="${padL + mensW / 2}" y="${padT + 12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be185d">1–5 дн.</text>
+        <text x="${pmsX + pmsW / 2}" y="${padT + 12}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#be185d">ПМС</text>
+        <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" stroke="#e5e7eb"/>
+        ${dots}
+        ${ticks}
+      </svg></div>
+      <div style="font-size:11.2px;color:var(--muted);margin-top:4px;">ПМС — предменструальный синдром (последние 3 дня перед циклом). Длина шкалы: ${L} дн.${st.isAuto ? ' (рассчитано автоматически по отметкам)' : ''}. Каждая цветная точка — день недомогания.</div>`;
+    }
+
+    function buildEpisodeWavesHtml(prof, episodes) {
+      if (!episodes.length) return `<p class="card-sub" style="margin:0;">За этот период эпизодов не отмечено.</p>`;
+      const rev = [...episodes].reverse();
+      let html = '';
+      rev.forEach((ep, idx) => {
+        const bars = ep.days.map(d => {
+          const h = Math.round(((d.severity || 1) / 5) * 28);
+          return `<div class="ep-bar" style="height:${h}px;background:${primaryCat(d).color};" title="${fmtShort(d.date)}: тяжесть ${d.severity}/5"><span>${d.severity}</span></div>`;
+        }).join('');
+        const dateLabel = ep.start === ep.end ? fmtShort(ep.start) : `${fmtShort(ep.start)} — ${fmtShort(ep.end)}`;
+        html += `
+          <div class="ep-card" data-epidx="${episodes.length - 1 - idx}">
+            <div class="ep-top">
+              <div class="ep-title">
+                <span style="width:10px;height:10px;border-radius:50%;background:${ep.mainCat.color};display:inline-block;"></span>
+                ${ep.mainCat.icon} ${ep.mainCat.name}
+                <span class="pill-mini" style="background:${ep.mainCat.bg};color:${ep.mainCat.color};">${ep.spanDays} дн.</span>
+                ${ep.maxTemp ? `<span class="pill-mini" style="background:#fffbeb;color:#b45309;">🌡️ ${numRu(ep.maxTemp)}°</span>` : ''}
+                ${ep.anyAbx ? `<span class="pill-mini" style="background:#fef2f2;color:#b91c1c;">Антибиотик</span>` : ''}
+              </div>
+              <div class="ep-dates">${dateLabel}</div>
+            </div>
+            <div class="ep-wave">${bars}</div>
+            <div class="ep-tags">
+              ${ep.syms.slice(0, 5).map(s => `<span class="ep-tag">${esc(s)}</span>`).join('')}
+              ${ep.syms.length > 5 ? `<span class="ep-tag">+${ep.syms.length - 5}</span>` : ''}
+            </div>
+          </div>`;
+
+        // Clear gap to previous (older) episode
+        if (idx < rev.length - 1) {
+          const older = rev[idx + 1];
+          const gap = Math.max(0, diffDays(older.end, ep.start) - 1);
+          html += `<div class="ep-gap">🌿 Светлый промежуток: ${gap} дн. без недомоганий</div>`;
+        }
+      });
+      return html;
+    }
+
+    function buildMedEffectivenessHtml(entries) {
+      const stats = {};
+      entries.forEach(e => {
+        (e.meds || []).forEach(m => {
+          if (!stats[m]) stats[m] = { total: 0, yes: 0, partly: 0, no: 0, unclear: 0 };
+          stats[m].total++;
+          const ef = e.effect || 'unclear';
+          stats[m][ef] = (stats[m][ef] || 0) + 1;
+        });
+      });
+      const rows = Object.entries(stats).sort((a, b) => b[1].total - a[1].total);
+      if (!rows.length) return `<p class="card-sub" style="margin:0;">Пока нет отметок о приёме лекарств за выбранный период.</p>`;
+
+      return rows.map(([name, st]) => {
+        const pYes = (st.yes / st.total) * 100;
+        const pPart = (st.partly / st.total) * 100;
+        const pNo = (st.no / st.total) * 100;
+        const pUnk = (st.unclear / st.total) * 100;
+        return `
+          <div class="med-eff-row">
+            <div class="med-eff-top">
+              <strong>${esc(name)}</strong>
+              <span>${st.total}× • помогло: ${Math.round(pYes)}%</span>
+            </div>
+            <div class="med-stack">
+              ${pYes ? `<div class="ms-yes" style="width:${pYes}%"></div>` : ''}
+              ${pPart ? `<div class="ms-part" style="width:${pPart}%"></div>` : ''}
+              ${pNo ? `<div class="ms-no" style="width:${pNo}%"></div>` : ''}
+              ${pUnk ? `<div class="ms-unk" style="width:${pUnk}%"></div>` : ''}
+            </div>
+          </div>`;
+      }).join('') + `
+        <div class="hm-legend" style="margin-top:10px;">
+          <span><i class="hm-sw ms-yes"></i>Помогло</span>
+          <span><i class="hm-sw ms-part"></i>Частично</span>
+          <span><i class="hm-sw ms-no"></i>Не помогло</span>
+          <span><i class="hm-sw ms-unk"></i>Неясно</span>
+        </div>`;
+    }
+
+    function bindPatternEvents(root, prof, entries) {
+      bindCyclePromptEvents(root);
+      // Heatmap filters
+      root.querySelectorAll('#hmFilterChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          hmFilter = btn.dataset.hm;
+          renderPatterns();
+        });
+      });
+      // Heatmap day tap
+      root.querySelectorAll('.hm-cell[data-hmdate]').forEach(cell => {
+        cell.addEventListener('click', () => openDaySheet(prof, cell.dataset.hmdate));
+      });
+      // Correlation symptom switch
+      root.querySelectorAll('#corrSymChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedCorrSym = btn.dataset.csym;
+          renderPatterns();
+        });
+      });
+      // Rhythm mode switch
+      root.querySelectorAll('#rhythmSeg .seg-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rhythmMode = btn.dataset.rm;
+          renderPatterns();
+        });
+      });
+      // Rhythm bar/dot tap tip
+      const tipBox = root.querySelector('#rhythmTip');
+      root.querySelectorAll('.rm-bar').forEach(el => {
+        el.addEventListener('click', () => {
+          if (tipBox) tipBox.textContent = el.dataset.tip;
+        });
+      });
+      // Episode wave click
+      const eps = buildEpisodes(entries);
+      root.querySelectorAll('.ep-card[data-epidx]').forEach(card => {
+        card.addEventListener('click', () => {
+          const ep = eps[Number(card.dataset.epidx)];
+          if (ep) openEpisodeSheet(prof, ep);
+        });
+      });
+    }
+
+    // ==================== FAMILY SYNCHRONOUS VIEW ("ЭФФЕКТ ДОМИНО") ====================
+    function renderFamilyView() {
+      const out = document.getElementById('familyContent');
+      const data = activeData();
+      const totalAll = (data.entries.tanya.length + data.entries.misha.length + data.entries.vera.length);
+
+      if (!totalAll) {
+        out.innerHTML = `
+          <div class="card empty-state">
+            <div class="empty-ico">🏠</div>
+            <h3>Общая картина семьи</h3>
+            <p>Здесь на одной временной шкале отображаются Татьяна, Миша и Вера: сразу видно, кто принёс вирус, через сколько дней заболели остальные и какие недомогания Татьяны не связаны с детскими болезнями.</p>
+            <div class="btn-row" style="justify-content:center;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="window._appToggleDemo(true)">✨ Посмотреть на примере (4 мес.)</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      const daysN = Number(famPeriod);
+      const cutoff = addDays(todayStr(), -(daysN - 1));
+      const chains = detectFamilyChains(data, cutoff);
+
+      // Healthy house days (nobody logged)
+      const sickDates = new Set();
+      ['tanya', 'misha', 'vera'].forEach(p => {
+        (data.entries[p] || []).filter(e => e.date >= cutoff).forEach(e => sickDates.add(e.date));
+      });
+      const allHealthyDays = Math.max(0, daysN - sickDates.size);
+      const allHealthyPct = Math.round((allHealthyDays / daysN) * 100);
+
+      // Tanya's isolated vs family-linked days
+      const tanyaFiltered = (data.entries.tanya || []).filter(e => e.date >= cutoff);
+      const kidsDates = new Set();
+      ['misha', 'vera'].forEach(p => {
+        (data.entries[p] || []).filter(e => e.date >= cutoff).forEach(e => {
+          for (let k = -2; k <= 5; k++) kidsDates.add(addDays(e.date, k));
+        });
+      });
+      const tanyaWithKids = tanyaFiltered.filter(e => kidsDates.has(e.date)).length;
+      const tanyaSolo = tanyaFiltered.length - tanyaWithKids;
+
+      // Index case counts
+      const starterCnt = { tanya: 0, misha: 0, vera: 0 };
+      let lagSum = 0, lagN = 0;
+      chains.forEach(ch => {
+        starterCnt[ch.members[0].prof]++;
+        for (let i = 1; i < ch.members.length; i++) {
+          lagSum += Math.max(0, diffDays(ch.members[i - 1].ep.start, ch.members[i].ep.start));
+          lagN++;
+        }
+      });
+      const topStarter = Object.entries(starterCnt).sort((a, b) => b[1] - a[1])[0];
+
+      // Build synchronous 3-lane SVG timeline
+      const timelineSvg = buildFamilyTimelineSvg(data, cutoff, daysN, chains);
+
+      out.innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-val ok">${allHealthyPct}%</div>
+            <div class="kpi-lbl">Вся семья здорова</div>
+            <div class="kpi-hint">${allHealthyDays} из ${daysN} дн.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val accent">${chains.length}</div>
+            <div class="kpi-lbl">Семейных волн</div>
+            <div class="kpi-hint">болели 2–3 человека</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${lagN ? numRu(lagSum / lagN) + ' дн.' : '—'}</div>
+            <div class="kpi-lbl">Средний лаг</div>
+            <div class="kpi-hint">от первого к следующему</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val">${topStarter && topStarter[1] > 0 ? PROFILES[topStarter[0]].name : '—'}</div>
+            <div class="kpi-lbl">Чаще открывал волну</div>
+            <div class="kpi-hint">${topStarter && topStarter[1] > 0 ? topStarter[1] + ' из ' + chains.length + ' волн' : 'нет цепочек'}</div>
+          </div>
+        </div>
+
+        <!-- Synchronous 3-Lane Domino Timeline -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Синхронная лента дома</h2>
+            <span style="font-size:11.5px;color:var(--muted);">прокручивайте ↔</span>
+          </div>
+          <p class="card-sub">Три параллельные дорожки день-в-день. Пунктирные дуги соединяют совпадающие семейные волны инфекций. Нажмите на любой эпизод для подробностей.</p>
+          <div class="fam-lane-outer">
+            <div class="fam-lane-names" style="height:186px;">
+              <div class="fam-lane-name" style="top:46px;"><i style="background:#0f766e"></i>Татьяна</div>
+              <div class="fam-lane-name" style="top:96px;"><i style="background:#1d4ed8"></i>Миша</div>
+              <div class="fam-lane-name" style="top:146px;"><i style="background:#be185d"></i>Вера</div>
+            </div>
+            <div class="fam-lane-scroll" id="famTimelineScroll">${timelineSvg}</div>
+          </div>
+        </div>
+
+        <!-- Personal vs Family Split for Tanya -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Татьяна: «от детей» или личные причины?</h2>
+          </div>
+          <p class="card-sub">Разделяет дни недомогания Татьяны на те, что совпали с болезнями Миши/Веры (в окне ±5 дней), и те, когда дети были здоровы.</p>
+          ${tanyaFiltered.length ? `
+            <div class="med-stack" style="height:14px;margin-bottom:8px;">
+              <div style="width:${Math.round(tanyaWithKids / tanyaFiltered.length * 100)}%;background:#3b82f6;"></div>
+              <div style="width:${Math.round(tanyaSolo / tanyaFiltered.length * 100)}%;background:#7c3aed;"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:12.8px;flex-wrap:wrap;">
+              <span><strong style="color:#2563eb;">● ${tanyaWithKids} дн. (${Math.round(tanyaWithKids / tanyaFiltered.length * 100)}%)</strong> — рядом с болезнью детей</span>
+              <span><strong style="color:#7c3aed;">● ${tanyaSolo} дн. (${Math.round(tanyaSolo / tanyaFiltered.length * 100)}%)</strong> — изолированные (мигрень, цикл, усталость)</span>
+            </div>
+          ` : `<p class="card-sub" style="margin:0;">За выбранный период записей у Татьяны нет.</p>`}
+        </div>
+
+        <!-- Detected Family Chains -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Цепочки передачи («Эффект домино»)</h2>
+          </div>
+          ${chains.length ? chains.slice().reverse().map(ch => {
+            const grpLbl = ch.grp === 'resp' ? '🤧 Респираторная волна (ОРВИ / ЛОР)' : '🤢 Кишечная волна (ЖКТ)';
+            const nodes = ch.members.map((m, idx) => {
+              const pCfg = PROFILES[m.prof];
+              const lagHtml = idx > 0 ? `<span class="chain-arrow">→ +${diffDays(ch.members[idx - 1].ep.start, m.ep.start)} дн. →</span>` : '';
+              return `${lagHtml}<button type="button" class="chain-node" style="border-color:${pCfg.color};color:${pCfg.color};" data-cprof="${m.prof}" data-cdate="${m.ep.start}">
+                ${pCfg.name} <span style="font-weight:500;color:var(--muted);">${fmtShort(m.ep.start)} (${m.ep.spanDays} дн.)</span>
+              </button>`;
+            }).join('');
+            return `<div class="chain-card">
+              <div style="font-size:12.5px;font-weight:750;color:var(--ink);">${grpLbl}</div>
+              <div class="chain-flow">${nodes}</div>
+            </div>`;
+          }).join('') : `<p class="card-sub" style="margin:0;">Семейных цепочек (когда в пределах 6 дней болеют двое и более) за выбранный период не обнаружено.</p>`}
+        </div>
+
+        <!-- Quick Comparison per Person -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Сравнение за ${daysN} дней</h2>
+          </div>
+          ${['tanya', 'misha', 'vera'].map(p => {
+            const list = (data.entries[p] || []).filter(e => e.date >= cutoff);
+            const eps = buildEpisodes(list);
+            const cfg = PROFILES[p];
+            return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line-soft);">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="width:10px;height:10px;border-radius:50%;background:${cfg.color};"></span>
+                <strong style="font-size:14px;">${cfg.name}</strong>
+              </div>
+              <div style="font-size:12.5px;color:var(--ink-soft);">
+                <strong>${eps.length}</strong> эпиз. · <strong>${list.length}</strong> дн.
+                <button type="button" class="btn btn-outline btn-sm" style="margin-left:8px;padding:4px 10px;font-size:11.8px;" data-openprof="${p}">Открыть</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+      `;
+
+      const sc = document.getElementById('famTimelineScroll');
+      if (sc) sc.scrollLeft = sc.scrollWidth;
+
+      out.querySelectorAll('.chain-node[data-cprof]').forEach(btn => {
+        btn.addEventListener('click', () => openDaySheet(btn.dataset.cprof, btn.dataset.cdate));
+      });
+      out.querySelectorAll('.fam-ep-pill').forEach(el => {
+        el.addEventListener('click', () => openDaySheet(el.dataset.prof, el.dataset.date));
+      });
+      out.querySelectorAll('[data-openprof]').forEach(btn => {
+        btn.addEventListener('click', () => { switchProfile(btn.dataset.openprof); switchTab('patterns'); });
+      });
+    }
+
+    function buildFamilyTimelineSvg(data, cutoff, daysN, chains) {
+      const pxPerDay = daysN <= 30 ? 16 : (daysN <= 90 ? 8.5 : 5.5);
+      const padL = 12;
+      const W = Math.max(300, Math.round(padL + daysN * pxPerDay + 24));
+      const rowY = { tanya: 46, misha: 96, vera: 146 };
+      const H = 186;
+      const xOf = dateStr => padL + Math.max(0, diffDays(cutoff, dateStr)) * pxPerDay;
+
+      // Month gridlines
+      let grid = '';
+      let prevM = -1;
+      for (let i = 0; i < daysN; i++) {
+        const ds = addDays(cutoff, i);
+        const d = parseDate(ds);
+        if (d.getMonth() !== prevM) {
+          const x = padL + i * pxPerDay;
+          grid += `<line x1="${x}" y1="22" x2="${x}" y2="${H - 18}" stroke="#e5e7eb" stroke-dasharray="3 3"/>`;
+          grid += `<text x="${x + 4}" y="15" font-size="10.5" font-weight="700" fill="#6b7280">${MONTHS_SHORT[d.getMonth()]}</text>`;
+          prevM = d.getMonth();
+        }
+      }
+
+      // Lanes
+      let lanes = '';
+      ['tanya', 'misha', 'vera'].forEach(p => {
+        const y = rowY[p];
+        lanes += `<line x1="${padL}" y1="${y}" x2="${W - 12}" y2="${y}" stroke="#e5e7eb" stroke-width="2"/>`;
+      });
+
+      // Chain connector curves
+      let arcs = '';
+      chains.forEach(ch => {
+        for (let i = 1; i < ch.members.length; i++) {
+          const a = ch.members[i - 1], b = ch.members[i];
+          const x1 = xOf(a.ep.start) + 6, y1 = rowY[a.prof];
+          const x2 = xOf(b.ep.start) + 6, y2 = rowY[b.prof];
+          const cx = (x1 + x2) / 2;
+          const col = ch.grp === 'resp' ? '#3b82f6' : '#d97706';
+          arcs += `<path d="M ${x1} ${y1} C ${cx} ${y1}, ${cx} ${y2}, ${x2} ${y2}" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="4 3" opacity="0.65"/>`;
+        }
+      });
+
+      // Episode pills
+      let pills = '';
+      ['tanya', 'misha', 'vera'].forEach(p => {
+        const list = (data.entries[p] || []).filter(e => e.date >= cutoff);
+        const eps = buildEpisodes(list);
+        const y = rowY[p];
+        eps.forEach(ep => {
+          const x = xOf(ep.start);
+          const w = Math.max(12, ep.spanDays * pxPerDay);
+          const h = 14 + ep.maxSev * 2.5;
+          pills += `<rect x="${x}" y="${y - h / 2}" width="${w}" height="${h}" rx="${h / 2}" fill="${ep.mainCat.color}" stroke="#fff" stroke-width="1.5" class="fam-ep-pill" data-prof="${p}" data-date="${ep.start}" style="cursor:pointer">
+            <title>${PROFILES[p].name}: ${ep.mainCat.name} (${fmtShort(ep.start)}, ${ep.spanDays} дн.)</title>
+          </rect>`;
+          if (ep.maxTemp && ep.maxTemp >= 37.5) {
+            pills += `<circle cx="${x + w - 4}" cy="${y - h / 2 + 2}" r="3.5" fill="#fde047" stroke="#b45309" stroke-width="0.8"/>`;
+          }
+        });
+      });
+
+      return `<svg viewBox="0 0 ${W} ${H}" style="width:${W}px;height:${H}px;display:block;">
+        ${grid}${lanes}${arcs}${pills}
+      </svg>`;
+    }
+
+    // ==================== JOURNAL TAB ====================
+    function renderJournal() {
+      const p = activeProfile;
+      if (p === 'family') return;
+      const data = activeData();
+      const all = [...(data.entries[p] || [])].sort((a, b) => b.date.localeCompare(a.date));
+
+      // Category chips
+      document.getElementById('journalCatChips').innerHTML =
+        `<button class="chip chip-soft ${journalCatFilter === 'all' ? 'active' : ''}" data-jcat="all">Все (${all.length})</button>` +
+        CATEGORIES.map(c => {
+          const n = all.filter(e => (e.cats || []).includes(c.id)).length;
+          return `<button class="chip chip-soft ${journalCatFilter === c.id ? 'active' : ''}" data-jcat="${c.id}">${c.icon} ${c.name} (${n})</button>`;
+        }).join('');
+
+      document.querySelectorAll('#journalCatChips .chip').forEach(btn => {
+        btn.addEventListener('click', () => { journalCatFilter = btn.dataset.jcat; renderJournal(); });
+      });
+
+      const q = (document.getElementById('journalSearch').value || '').trim().toLowerCase();
+      const filtered = all.filter(e => {
+        if (journalCatFilter !== 'all' && !(e.cats || []).includes(journalCatFilter)) return false;
+        if (q) {
+          const hay = [...(e.syms || []), ...(e.meds || []), ...(e.triggers || []), e.note || '', e.abxNote || ''].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const out = document.getElementById('journalList');
+      if (!filtered.length) {
+        out.innerHTML = `<div class="card empty-state">
+          <div class="empty-ico">📓</div>
+          <h3>Записей не найдено</h3>
+          <p>${all.length ? 'Попробуйте сбросить фильтр или изменить запрос.' : 'Добавьте первую запись во вкладке «Отметить».'}</p>
+        </div>`;
+        return;
+      }
+
+      const effTxt = { yes: 'помогло', partly: 'частично', no: 'не помогло', unclear: 'неясно' };
+      out.innerHTML = filtered.map(e => {
+        const c = primaryCat(e);
+        const tv = getTempNum(e);
+        const cycDay = (p === 'tanya' && data.cycle && data.cycle.enabled) ? getCycleDay(e.date) : null;
+        return `<div class="entry-item" style="border-left-color:${c.color};">
+          <div class="entry-head">
+            <div>
+              <span class="entry-date">${fmtFull(e.date)}</span>
+              <span style="font-size:12px;color:var(--muted);margin-left:5px;">${DOW_SHORT[dowIdx(e.date)]}</span>
+              ${cycDay ? `<span class="pill-mini" style="background:#fdf2f8;color:#be185d;margin-left:4px;">${cycDay} д.ц.</span>` : ''}
+            </div>
+            <div style="display:flex;gap:5px;align-items:center;">
+              ${tv ? `<span class="pill-mini" style="background:#fffbeb;color:#b45309;">🌡️ ${numRu(tv)}°</span>` : ''}
+              <span class="pill-mini" style="background:${c.bg};color:${c.color};">${c.icon} ${c.name} · ${e.severity}/5</span>
+            </div>
+          </div>
+          ${e.syms && e.syms.length ? `<div class="entry-meta"><strong>Симптомы:</strong> ${esc(e.syms.join(', '))}</div>` : ''}
+          ${e.meds && e.meds.length ? `<div class="entry-meta"><strong>Лекарства:</strong> ${esc(e.meds.join(', '))}${e.abxNote ? ` (${esc(e.abxNote)})` : ''}${e.effect ? ` — <em>${effTxt[e.effect] || ''}</em>` : ''}</div>` : ''}
+          ${e.triggers && e.triggers.length ? `<div class="entry-meta"><strong>Контекст:</strong> ${esc(e.triggers.join(', '))}</div>` : ''}
+          ${e.note ? `<div class="entry-meta" style="color:var(--ink);">«${esc(e.note)}»</div>` : ''}
+          <div class="entry-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-editdate="${e.date}">✏️ Изменить</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      out.querySelectorAll('[data-editdate]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadEntryIntoForm(btn.dataset.editdate);
+          switchTab('log');
+        });
+      });
+    }
+
+    // ==================== DOCTOR HANDOVER & SETTINGS TAB ====================
+    function renderDoctorTab() {
+      const p = activeProfile;
+      if (p === 'family') return;
+      const cfg = PROFILES[p];
+      const data = activeData();
+
+      document.getElementById('docCardTitle').textContent = `Сводка для ${cfg.doctorRole} — ${cfg.name}`;
+      document.getElementById('localFullName').value = (store.meta[p] && store.meta[p].fullName) || '';
+      document.getElementById('localBirth').value = (store.meta[p] && store.meta[p].birth) || '';
+
+      // Cycle settings only for Tanya
+      const cycCard = document.getElementById('cycleSettingsCard');
+      cycCard.hidden = (p !== 'tanya');
+      if (p === 'tanya') {
+        document.getElementById('cycEnabled').checked = !!store.cycle.enabled;
+        document.getElementById('cycSettingsBody').hidden = !store.cycle.enabled;
+        document.getElementById('cycLenInp').value = store.cycle.length || 28;
+        const st = getCycleStats(store.cycle);
+        const autoInfoEl = document.getElementById('cycAutoInfo');
+        if (st.isAuto) {
+          autoInfoEl.textContent = `Авто-средняя длина по ${plural(st.intervalsCount, 'интервалу', 'интервалам', 'интервалам')}: ${numRu(st.avgExact)} дн. (используется ${st.effectiveLen} дн.)${st.nextDate ? ' · прогноз следующего начала: ' + fmtDMY(st.nextDate) : ''}.`;
+        } else if (st.starts.length === 1 && st.nextDate) {
+          autoInfoEl.textContent = `Используется заданная длина ${st.manual} дн. · прогноз следующего начала: ${fmtDMY(st.nextDate)}. После 2-й отметки длина начнёт подстраиваться автоматически.`;
+        } else {
+          autoInfoEl.textContent = 'Укажите дату 1-го дня последних месячных, чтобы включить автоматический расчёт.';
+        }
+        document.getElementById('cycDatesList').innerHTML = (store.cycle.starts || []).slice().sort().reverse().map(d =>
+          `<span class="chip chip-soft">${fmtDMY(d)} <button type="button" data-delcyc="${d}" style="border:0;background:none;color:var(--muted);cursor:pointer;padding:0 2px;font-weight:700;">×</button></span>`
+        ).join('');
+        document.querySelectorAll('[data-delcyc]').forEach(b => {
+          b.addEventListener('click', () => {
+            store.cycle.starts = store.cycle.starts.filter(x => x !== b.dataset.delcyc);
+            saveStore();
+            renderDoctorTab();
+          });
+        });
+      }
+
+      // Red flags
+      document.getElementById('redFlagsTitle').textContent = `Когда нужен срочный осмотр врача (${cfg.name})`;
+      document.getElementById('redFlagsBody').innerHTML = `<ul style="margin:0;padding-left:18px;">${cfg.redFlags.map(f => `<li style="margin-bottom:5px;">${f}</li>`).join('')}</ul>`;
+
+      // Demo button label
+      document.getElementById('toggleDemoBtn').textContent = isDemo ? 'Выключить пример' : 'Включить пример';
+
+      // Build doctor summary
+      const per = document.getElementById('docPeriodSel').value;
+      const cutoff = getCutoffDate(per);
+      const list = (data.entries[p] || []).filter(e => !cutoff || e.date >= cutoff);
+      const eps = buildEpisodes(list);
+      const out = document.getElementById('doctorSummaryOut');
+
+      if (!list.length) {
+        out.innerHTML = `<p class="card-sub" style="margin:0;">За выбранный период записей нет.</p>`;
+        return;
+      }
+
+      const catCnt = {};
+      const abxEps = [];
+      const medCnt = {};
+      list.forEach(e => {
+        const c = primaryCat(e).name;
+        catCnt[c] = (catCnt[c] || 0) + 1;
+        (e.meds || []).forEach(m => { medCnt[m] = (medCnt[m] || 0) + 1; });
+        if ((e.meds || []).includes('Антибиотик')) abxEps.push(`${fmtDMY(e.date)}${e.abxNote ? ' (' + e.abxNote + ')' : ''}`);
+      });
+
+      const topMeds = Object.entries(medCnt).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([m, n]) => `${m} (${n} дн.)`).join(', ');
+      const patName = (store.meta[p] && store.meta[p].fullName) || cfg.name;
+      const patBirth = (store.meta[p] && store.meta[p].birth) ? `, ${store.meta[p].birth}` : '';
+
+      out.innerHTML = `
+        <div class="doc-row">
+          <div class="doc-lbl">Пациент и период</div>
+          <strong>${esc(patName)}${esc(patBirth)}</strong> · ${per === 'all' ? 'всё время' : 'последние ' + per + ' дн.'} (до ${fmtDMY(todayStr())})
+        </div>
+        <div class="doc-row">
+          <div class="doc-lbl">Общая картина</div>
+          Эпизодов недомогания: <strong>${eps.length}</strong> (всего дней: ${list.length}).
+          Структура: ${Object.entries(catCnt).map(([k, v]) => `${k} — ${v} дн.`).join('; ')}
+        </div>
+        <div class="doc-row">
+          <div class="doc-lbl">Принимаемые препараты</div>
+          ${topMeds ? esc(topMeds) : 'не отмечались'}
+          ${abxEps.length ? `<div style="margin-top:4px;color:#b91c1c;"><strong>Антибиотики:</strong> ${esc(abxEps.join('; '))}</div>` : ''}
+        </div>
+        <div class="doc-row">
+          <div class="doc-lbl">Хронология эпизодов (${eps.length})</div>
+          <div style="overflow-x:auto;-webkit-overflow-scrolling:touch;">
+          <table class="doc-table">
+            <thead><tr><th>Даты</th><th>Тип</th><th>Темп.</th><th>Симптомы и лечение</th></tr></thead>
+            <tbody>
+              ${eps.slice().reverse().map(ep => `<tr>
+                <td style="white-space:nowrap;">${fmtDMY(ep.start)}${ep.end !== ep.start ? '<br>– ' + fmtDMY(ep.end) : ''} (${ep.spanDays} дн.)</td>
+                <td>${ep.mainCat.name}<br><small>макс. ${ep.maxSev}/5</small></td>
+                <td>${ep.maxTemp ? numRu(ep.maxTemp) + '°' : 'норма'}</td>
+                <td>${esc(ep.syms.join(', ') || '—')}${ep.meds.length ? '<br><em>Приём: ' + esc(ep.meds.join(', ')) + '</em>' : ''}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+          </div>
+        </div>`;
+    }
+
+    function buildDoctorPlainText() {
+      const p = activeProfile;
+      const cfg = PROFILES[p];
+      const data = activeData();
+      const per = document.getElementById('docPeriodSel').value;
+      const cutoff = getCutoffDate(per);
+      const list = (data.entries[p] || []).filter(e => !cutoff || e.date >= cutoff);
+      const eps = buildEpisodes(list);
+      const patName = (store.meta[p] && store.meta[p].fullName) || cfg.name;
+      const patBirth = (store.meta[p] && store.meta[p].birth) ? ` (${store.meta[p].birth})` : '';
+
+      const lines = [
+        `СВОДКА ДНЕВНИКА ЗДОРОВЬЯ (${patName}${patBirth})`,
+        `Период: ${per === 'all' ? 'всё время' : 'последние ' + per + ' дн.'}, сформировано ${fmtDMY(todayStr())}`,
+        `Всего эпизодов: ${eps.length} (дней недомогания: ${list.length})`,
+        ''
+      ];
+      eps.slice().reverse().forEach(ep => {
+        lines.push(`• ${fmtDMY(ep.start)}${ep.end !== ep.start ? '–' + fmtDMY(ep.end) : ''} (${ep.spanDays} дн.) — ${ep.mainCat.full}, тяжесть до ${ep.maxSev}/5${ep.maxTemp ? ', макс. темп. ' + numRu(ep.maxTemp) + ' °C' : ''}`);
+        if (ep.syms.length) lines.push(`  Симптомы: ${ep.syms.join(', ')}`);
+        if (ep.meds.length) lines.push(`  Препараты: ${ep.meds.join(', ')}`);
+      });
+      return lines.join('\n');
+    }
+
+    // ==================== MODAL SHEETS (DAY & EPISODE) ====================
+    function openDaySheet(prof, dateStr) {
+      const data = activeData();
+      const e = (data.entries[prof] || []).find(x => x.date === dateStr);
+      const cfg = PROFILES[prof];
+      document.getElementById('sheetTitle').textContent = `${cfg.name} · ${fmtFull(dateStr)}`;
+      document.getElementById('sheetSub').textContent = DOW_FULL[dowIdx(dateStr)];
+
+      const body = document.getElementById('sheetBody');
+      if (!e) {
+        body.innerHTML = `
+          <p style="font-size:14px;color:var(--ink-soft);margin-top:0;">На этот день недомоганий не отмечено (здоровый день).</p>
+          <button type="button" class="btn btn-primary btn-full" id="sheetAddBtn">+ Отметить недомогание за ${fmtShort(dateStr)}</button>`;
+        document.getElementById('sheetAddBtn').addEventListener('click', () => {
+          closeSheet();
+          switchProfile(prof);
+          loadEntryIntoForm(dateStr);
+          switchTab('log');
+        });
+      } else {
+        const c = primaryCat(e);
+        const tv = getTempNum(e);
+        const effTxt = { yes: 'Помогло', partly: 'Частично помогло', no: 'Не помогло', unclear: 'Эффект неясен' };
+        body.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;">
+            ${(e.cats || ['other']).map(cid => {
+              const cc = CAT_MAP[cid] || CAT_MAP.other;
+              return `<span class="pill-mini" style="background:${cc.bg};color:${cc.color};">${cc.icon} ${cc.name}</span>`;
+            }).join('')}
+            <span class="pill-mini" style="background:#f1f5f9;color:var(--ink);">Тяжесть: ${e.severity}/5</span>
+            ${tv ? `<span class="pill-mini" style="background:#fffbeb;color:#b45309;">🌡️ ${numRu(tv)} °C</span>` : ''}
+          </div>
+          ${e.syms && e.syms.length ? `<div class="doc-row"><div class="doc-lbl">Симптомы</div>${esc(e.syms.join(', '))}</div>` : ''}
+          ${e.meds && e.meds.length ? `<div class="doc-row"><div class="doc-lbl">Лекарства</div>${esc(e.meds.join(', '))}${e.abxNote ? ' (' + esc(e.abxNote) + ')' : ''}${e.effect ? '<br><strong>Оценка:</strong> ' + (effTxt[e.effect] || '') : ''}</div>` : ''}
+          ${e.triggers && e.triggers.length ? `<div class="doc-row"><div class="doc-lbl">Контекст / триггеры</div>${esc(e.triggers.join(', '))}</div>` : ''}
+          ${e.note ? `<div class="doc-row"><div class="doc-lbl">Заметка</div>${esc(e.note)}</div>` : ''}
+          <div class="btn-row" style="margin-top:14px;">
+            <button type="button" class="btn btn-primary btn-full" id="sheetEditBtn">✏️ Редактировать запись</button>
+          </div>`;
+        document.getElementById('sheetEditBtn').addEventListener('click', () => {
+          closeSheet();
+          switchProfile(prof);
+          loadEntryIntoForm(dateStr);
+          switchTab('log');
+        });
+      }
+      document.getElementById('detailSheet').classList.add('open');
+    }
+
+    function openEpisodeSheet(prof, ep) {
+      const cfg = PROFILES[prof];
+      document.getElementById('sheetTitle').textContent = `${cfg.name} · ${ep.mainCat.icon} ${ep.mainCat.name}`;
+      document.getElementById('sheetSub').textContent = `${fmtDMY(ep.start)} — ${fmtDMY(ep.end)} (${ep.spanDays} дн.)`;
+      document.getElementById('sheetBody').innerHTML = ep.days.map(d => {
+        const tv = getTempNum(d);
+        return `<div class="doc-row" style="cursor:pointer;" data-epday="${d.date}">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--ink);">${fmtShort(d.date)} (${DOW_SHORT[dowIdx(d.date)]})</strong>
+            <span style="font-size:12px;color:var(--muted);">тяжесть ${d.severity}/5${tv ? ' · ' + numRu(tv) + '°' : ''}</span>
+          </div>
+          <div style="margin-top:3px;">${esc((d.syms || []).join(', ') || 'без симптомов')}</div>
+          ${d.meds && d.meds.length ? `<div style="font-size:12px;color:var(--accent);margin-top:2px;">💊 ${esc(d.meds.join(', '))}</div>` : ''}
+        </div>`;
+      }).join('');
+      document.querySelectorAll('#sheetBody [data-epday]').forEach(row => {
+        row.addEventListener('click', () => openDaySheet(prof, row.dataset.epday));
+      });
+      document.getElementById('detailSheet').classList.add('open');
+    }
+
+    function closeSheet() { document.getElementById('detailSheet').classList.remove('open'); }
+
+    // ==================== NAVIGATION & PROFILE SWITCHING ====================
+    function updateHeaderAndIndicators() {
+      const data = activeData();
+      const t3 = addDays(todayStr(), -3);
+      ['tanya', 'misha', 'vera'].forEach(p => {
+        const hasRec = (data.entries[p] || []).some(e => e.date >= t3);
+        const btn = document.querySelector(`.prof-btn[data-prof="${p}"]`);
+        if (btn) btn.classList.toggle('has-recent', hasRec);
+      });
+
+      if (activeProfile === 'family') {
+        const tot = data.entries.tanya.length + data.entries.misha.length + data.entries.vera.length;
+        document.getElementById('headerSub').textContent = 'Общая картина • Татьяна, Миша, Вера';
+        document.getElementById('headerBadgeTxt').textContent = plural(tot, 'запись', 'записи', 'записей');
+      } else {
+        const cfg = PROFILES[activeProfile];
+        const cnt = (data.entries[activeProfile] || []).length;
+        document.getElementById('headerSub').textContent = `${cfg.name} • записи только на устройстве`;
+        document.getElementById('headerBadgeTxt').textContent = plural(cnt, 'запись', 'записи', 'записей');
+      }
+      document.getElementById('demoBar').hidden = !isDemo;
+    }
+
+    function switchProfile(prof) {
+      activeProfile = prof;
+      document.body.setAttribute('data-profile', prof);
+      const colors = { tanya: '#0f766e', misha: '#1d4ed8', vera: '#be185d', family: '#334155' };
+      document.getElementById('metaTheme').setAttribute('content', colors[prof] || '#0f766e');
+
+      document.querySelectorAll('.prof-btn').forEach(b => {
+        const on = b.dataset.prof === prof;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+
+      selectedCorrSym = null;
+      if (prof !== 'tanya' && rhythmMode === 'cycle') rhythmMode = 'months';
+
+      const isFam = prof === 'family';
+      document.getElementById('individualViews').hidden = isFam;
+      document.getElementById('bottomNav').hidden = isFam;
+      document.getElementById('tab-family').classList.toggle('active', isFam);
+
+      updateHeaderAndIndicators();
+
+      if (isFam) {
+        renderFamilyView();
+      } else {
+        loadEntryIntoForm(todayStr());
+        renderCurrentTab();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('#individualViews .section-panel').forEach(s => {
+        s.classList.toggle('active', s.id === 'tab-' + tab);
+      });
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+      renderCurrentTab();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      if (activeProfile === 'family') { renderFamilyView(); return; }
+      if (activeTab === 'patterns') renderPatterns();
+      if (activeTab === 'journal') renderJournal();
+      if (activeTab === 'doctor') renderDoctorTab();
+    }
+
+    function setDemoMode(on) {
+      isDemo = !!on;
+      if (isDemo && !demoStore) demoStore = buildDemoStore();
+      updateHeaderAndIndicators();
+      if (activeProfile === 'family') {
+        renderFamilyView();
+      } else {
+        loadEntryIntoForm(todayStr());
+        renderCurrentTab();
+      }
+      showToast(isDemo ? 'Включён режим примера (4 месяца)' : 'Возврат к вашим личным записям');
+    }
+
+    // Expose safe helpers for empty-state buttons
+    window._appSwitchTab = switchTab;
+    window._appToggleDemo = setDemoMode;
+
+    // ==================== PWA INSTALL PROMPT ====================
+    function setupInstallBanner() {
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      if (isStandalone || localStorage.getItem('fam_install_dismissed') === '1') return;
+
+      const ua = navigator.userAgent || '';
+      const isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+      const card = document.getElementById('installCard');
+
+      if (isIOS) {
+        card.hidden = false;
+        document.getElementById('installIOS').hidden = false;
+      }
+
+      let deferredPrompt = null;
+      window.addEventListener('beforeinstallprompt', e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        card.hidden = false;
+        document.getElementById('installAndroid').hidden = false;
+      });
+
+      document.getElementById('installBtn').addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        card.hidden = true;
+      });
+
+      document.getElementById('installClose').addEventListener('click', () => {
+        card.hidden = true;
+        try { localStorage.setItem('fam_install_dismissed', '1'); } catch (e) {}
+      });
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadStore();
+      setupInstallBanner();
+
+      // Profile switcher
+      document.querySelectorAll('.prof-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchProfile(btn.dataset.prof));
+      });
+
+      // Header badge jumps to Patterns
+      document.getElementById('headerQuickBtn').addEventListener('click', () => {
+        if (activeProfile !== 'family') switchTab('patterns');
+      });
+
+      // Bottom nav
+      document.querySelectorAll('#bottomNav .nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Demo bar exit
+      document.getElementById('exitDemoBtn').addEventListener('click', () => setDemoMode(false));
+      document.getElementById('toggleDemoBtn').addEventListener('click', () => setDemoMode(!isDemo));
+
+      // Date quick buttons & input
+      document.querySelectorAll('.quick-date-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadEntryIntoForm(addDays(todayStr(), Number(btn.dataset.offset))));
+      });
+      document.getElementById('fDate').addEventListener('change', e => {
+        if (e.target.value) loadEntryIntoForm(e.target.value);
+      });
+      document.getElementById('newTodayBtn').addEventListener('click', () => loadEntryIntoForm(todayStr()));
+
+      // Continue yesterday
+      document.getElementById('continueBtn').addEventListener('click', () => {
+        const yDate = addDays(formState.date, -1);
+        const yEntry = (activeData().entries[activeProfile] || []).find(e => e.date === yDate);
+        if (!yEntry) return;
+        formState.cats = [...(yEntry.cats || ['orvi'])];
+        formState.severity = yEntry.severity || 3;
+        formState.syms = [...(yEntry.syms || [])];
+        formState.meds = [...(yEntry.meds || [])];
+        formState.abxNote = yEntry.abxNote || '';
+        formState.triggers = [...(yEntry.triggers || [])];
+        renderForm(false);
+        showToast('Симптомы и аптечка подставлены со вчерашнего дня');
+      });
+
+      // Cycle mark today 1st day
+      document.getElementById('cycleMarkTodayBtn').addEventListener('click', () => {
+        if (isDemo) { showToast('Выйдите из режима примера, чтобы сохранить дату цикла'); return; }
+        const d = formState.date || todayStr();
+        if (!store.cycle.starts.includes(d)) {
+          store.cycle.starts.push(d);
+          store.cycle.starts.sort();
+          saveStore();
+        }
+        if (!formState.triggers.includes('Дни цикла')) formState.triggers.push('Дни цикла');
+        renderForm(!!store.entries.tanya.find(e => e.date === formState.date));
+        const st = getCycleStats(store.cycle);
+        showToast(st.isAuto ? `Отмечен 1-й день (${fmtDMY(d)}) · средняя длина: ${numRu(st.avgExact)} дн.` : `Отмечен 1-й день цикла: ${fmtDMY(d)}`);
+      });
+
+      // Severity
+      document.getElementById('sevGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.sev-btn');
+        if (!btn) return;
+        formState.severity = Number(btn.dataset.sev);
+        document.querySelectorAll('#sevGrid .sev-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.getElementById('sevHint').textContent = SEV_LABELS[formState.severity];
+      });
+
+      // Categories (multi-select)
+      document.getElementById('catGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        const cid = btn.dataset.cat;
+        if (formState.cats.includes(cid)) {
+          if (formState.cats.length > 1) formState.cats = formState.cats.filter(x => x !== cid);
+        } else {
+          formState.cats.push(cid);
+        }
+        renderForm(!!activeData().entries[activeProfile].find(x => x.date === formState.date));
+      });
+
+      // Temperature chips & input sync
+      document.getElementById('tempChips').addEventListener('click', e => {
+        const ch = e.target.closest('.chip[data-tcat]');
+        if (!ch) return;
+        formState.tempCat = ch.dataset.tcat;
+        if (formState.tempCat === 'norm') { formState.tempVal = ''; document.getElementById('fTempVal').value = ''; }
+        document.querySelectorAll('#tempChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+      });
+      document.getElementById('fTempVal').addEventListener('input', e => {
+        formState.tempVal = e.target.value;
+        const v = parseFloat(e.target.value.replace(',', '.'));
+        if (!isNaN(v)) {
+          formState.tempCat = v < 37.0 ? 'norm' : (v <= 37.5 ? 'sub' : (v <= 38.4 ? 'mod' : 'high'));
+          document.querySelectorAll('#tempChips .chip').forEach(c => c.classList.toggle('active', c.dataset.tcat === formState.tempCat));
+        }
+      });
+
+      // Symptoms delegation
+      document.getElementById('symGroups').addEventListener('click', e => {
+        if (e.target.id === 'openCustomSym') {
+          const w = document.getElementById('customSymWrap');
+          w.hidden = !w.hidden;
+          if (!w.hidden) document.getElementById('customSymInput').focus();
+          return;
+        }
+        const ch = e.target.closest('.chip[data-sym]');
+        if (!ch) return;
+        const s = ch.dataset.sym;
+        if (formState.syms.includes(s)) formState.syms = formState.syms.filter(x => x !== s);
+        else formState.syms.push(s);
+        ch.classList.toggle('active');
+        document.getElementById('symCountLbl').textContent = formState.syms.length ? `выбрано: ${formState.syms.length}` : 'выберите симптомы';
+      });
+
+      document.getElementById('customSymAddBtn').addEventListener('click', () => {
+        const inp = document.getElementById('customSymInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const list = activeData().customSyms[activeProfile];
+        if (!list.includes(val)) list.push(val);
+        if (!formState.syms.includes(val)) formState.syms.push(val);
+        saveStore();
+        inp.value = '';
+        document.getElementById('customSymWrap').hidden = true;
+        renderForm(!!activeData().entries[activeProfile].find(x => x.date === formState.date));
+      });
+
+      // Medications delegation
+      document.getElementById('medGroups').addEventListener('click', e => {
+        if (e.target.id === 'noMedBtn') {
+          formState.meds = []; formState.effect = ''; formState.abxNote = '';
+          renderForm(!!activeData().entries[activeProfile].find(x => x.date === formState.date));
+          return;
+        }
+        if (e.target.id === 'openCustomMed') {
+          const w = document.getElementById('customMedWrap');
+          w.hidden = !w.hidden;
+          if (!w.hidden) document.getElementById('customMedInput').focus();
+          return;
+        }
+        const ch = e.target.closest('.chip[data-med]');
+        if (!ch) return;
+        const m = ch.dataset.med;
+        if (formState.meds.includes(m)) formState.meds = formState.meds.filter(x => x !== m);
+        else formState.meds.push(m);
+        renderForm(!!activeData().entries[activeProfile].find(x => x.date === formState.date));
+      });
+
+      document.getElementById('customMedAddBtn').addEventListener('click', () => {
+        const inp = document.getElementById('customMedInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        const list = activeData().customMeds[activeProfile];
+        if (!list.includes(val)) list.push(val);
+        if (!formState.meds.includes(val)) formState.meds.push(val);
+        saveStore();
+        inp.value = '';
+        document.getElementById('customMedWrap').hidden = true;
+        renderForm(!!activeData().entries[activeProfile].find(x => x.date === formState.date));
+      });
+
+      // Medication effect
+      document.getElementById('effectRow').addEventListener('click', e => {
+        const btn = e.target.closest('.eff-btn');
+        if (!btn) return;
+        formState.effect = btn.dataset.eff;
+        document.querySelectorAll('#effectRow .eff-btn').forEach(b => b.classList.toggle('active', b === btn));
+      });
+
+      // Triggers
+      document.getElementById('trigWrap').addEventListener('click', e => {
+        const ch = e.target.closest('.chip[data-trig]');
+        if (!ch) return;
+        const tr = ch.dataset.trig;
+        if (formState.triggers.includes(tr)) formState.triggers = formState.triggers.filter(x => x !== tr);
+        else formState.triggers.push(tr);
+        ch.classList.toggle('active');
+      });
+
+      // Save & Delete entry
+      document.getElementById('saveEntryBtn').addEventListener('click', saveCurrentEntry);
+      document.getElementById('deleteEntryBtn').addEventListener('click', deleteCurrentEntry);
+
+      // Period switches
+      document.querySelectorAll('#periodChips .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          patternPeriod = ch.dataset.period;
+          document.querySelectorAll('#periodChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+          renderPatterns();
+        });
+      });
+      document.querySelectorAll('#famPeriodChips .chip').forEach(ch => {
+        ch.addEventListener('click', () => {
+          famPeriod = ch.dataset.fperiod;
+          document.querySelectorAll('#famPeriodChips .chip').forEach(c => c.classList.toggle('active', c === ch));
+          renderFamilyView();
+        });
+      });
+
+      // Journal search
+      document.getElementById('journalSearch').addEventListener('input', renderJournal);
+
+      // Doctor summary controls
+      document.getElementById('docPeriodSel').addEventListener('change', renderDoctorTab);
+      const syncMeta = () => {
+        if (activeProfile === 'family') return;
+        store.meta[activeProfile] = {
+          fullName: document.getElementById('localFullName').value.trim(),
+          birth: document.getElementById('localBirth').value.trim()
+        };
+        saveStore();
+        renderDoctorTab();
+      };
+      document.getElementById('localFullName').addEventListener('input', syncMeta);
+      document.getElementById('localBirth').addEventListener('input', syncMeta);
+
+      document.getElementById('copyDocBtn').addEventListener('click', () => {
+        const txt = buildDoctorPlainText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => showToast('Сводка скопирована ✓')).catch(() => fallbackCopy(txt));
+        } else fallbackCopy(txt);
+      });
+      function fallbackCopy(txt) {
+        const ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); showToast('Сводка скопирована ✓'); } catch (e) { showToast('Не удалось скопировать'); }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById('printDocBtn').addEventListener('click', () => {
+        const pa = document.getElementById('printArea');
+        pa.innerHTML = `<h1>${esc(document.getElementById('docCardTitle').textContent)}</h1>` +
+          document.getElementById('doctorSummaryOut').innerHTML;
+        window.print();
+      });
+
+      // Cycle settings
+      document.getElementById('cycEnabled').addEventListener('change', e => {
+        store.cycle.enabled = e.target.checked;
+        saveStore();
+        renderDoctorTab();
+        loadEntryIntoForm(formState.date);
+      });
+      document.getElementById('cycSaveDateBtn').addEventListener('click', () => {
+        const d = document.getElementById('cycDateInp').value;
+        const len = Number(document.getElementById('cycLenInp').value) || 28;
+        store.cycle.length = Math.max(20, Math.min(45, len));
+        if (d && !store.cycle.starts.includes(d)) {
+          store.cycle.starts.push(d);
+          store.cycle.starts.sort();
+        }
+        saveStore();
+        renderDoctorTab();
+        showToast('Настройки цикла сохранены ✓');
+      });
+
+      // Backup Export / Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(store, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `family-health-backup-${todayStr()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Резервная копия скачана ✓');
+      });
+
+      document.getElementById('importJsonFile').addEventListener('change', ev => {
+        const file = ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            const obj = JSON.parse(e.target.result);
+            if (!obj || !obj.entries) throw new Error('bad');
+            store = Object.assign(emptyStore(), obj);
+            saveStore();
+            isDemo = false;
+            updateHeaderAndIndicators();
+            loadEntryIntoForm(todayStr());
+            renderCurrentTab();
+            showToast('Данные восстановлены из копии ✓');
+          } catch (err) {
+            showToast('Не удалось прочитать файл копии');
+          }
+          ev.target.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      // Sheet close
+      document.getElementById('sheetClose').addEventListener('click', closeSheet);
+      document.getElementById('detailSheet').addEventListener('click', e => {
+        if (e.target.id === 'detailSheet') closeSheet();
+      });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+      // Service Worker Registration (scoped PWA convention)
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+        navigator.serviceWorker.register('/fam-m6r4kt-sw.js', { scope: '/fam-m6r4kt' }).catch(() => {});
+      }
+
+      // Initial Render
+      updateHeaderAndIndicators();
+      loadEntryIntoForm(todayStr());
+    });
+  })();
+  </script>
+</body>
+</html>
