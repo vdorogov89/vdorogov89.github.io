@@ -977,7 +977,8 @@
               </div>
             </div>
             <button type="button" class="btn btn-soft btn-sm" id="cycSaveDateBtn">Сохранить дату цикла</button>
-            <div id="cycDatesList" class="chips-wrap" style="margin-top:10px;"></div>
+            <div id="cycAutoInfo" style="font-size:12px;color:#be185d;margin-top:8px;"></div>
+            <div id="cycDatesList" class="chips-wrap" style="margin-top:8px;"></div>
           </div>
         </div>
 
@@ -1170,7 +1171,7 @@
         entries: { tanya: [], misha: [], vera: [] },
         customSyms: { tanya: [], misha: [], vera: [] },
         customMeds: { tanya: [], misha: [], vera: [] },
-        cycle: { enabled: false, length: 28, starts: [] },
+        cycle: { enabled: false, length: 28, starts: [], promptDismissed: false },
         meta: {
           tanya: { fullName: '', birth: '' },
           misha: { fullName: '', birth: '' },
@@ -1288,11 +1289,34 @@
     }
 
     // ==================== CYCLE CALCULATION (TANYA) ====================
+    function getCycleStats(cyc) {
+      const manual = Math.max(20, Math.min(45, Number(cyc && cyc.length) || 28));
+      const starts = (cyc && Array.isArray(cyc.starts)) ? [...cyc.starts].sort() : [];
+      const intervals = [];
+      for (let i = 1; i < starts.length; i++) {
+        const d = diffDays(starts[i - 1], starts[i]);
+        if (d >= 18 && d <= 45) intervals.push(d);
+      }
+      const isAuto = intervals.length > 0;
+      const avgExact = isAuto ? (intervals.reduce((a, b) => a + b, 0) / intervals.length) : manual;
+      const effectiveLen = Math.max(20, Math.min(45, Math.round(avgExact)));
+      let nextDate = null;
+      if (starts.length) {
+        let cand = addDays(starts[starts.length - 1], effectiveLen);
+        const t = todayStr();
+        let guard = 0;
+        while (cand < t && guard < 120) { cand = addDays(cand, effectiveLen); guard++; }
+        nextDate = cand;
+      }
+      return { manual, effectiveLen, avgExact, isAuto, intervalsCount: intervals.length, starts, nextDate };
+    }
+
     function getCycleDay(dateStr) {
       const cyc = activeData().cycle;
       if (!cyc || !cyc.enabled || !cyc.starts || !cyc.starts.length) return null;
-      const starts = [...cyc.starts].sort();
-      const len = Math.max(20, Math.min(45, Number(cyc.length) || 28));
+      const st = getCycleStats(cyc);
+      const starts = st.starts;
+      const len = st.effectiveLen;
       // Find latest start <= dateStr
       let base = null;
       for (let i = starts.length - 1; i >= 0; i--) {
@@ -1300,13 +1324,11 @@
       }
       if (base) {
         const diff = diffDays(base, dateStr);
-        // If another start exists after base, check distance; otherwise project modulo len
         const idx = starts.indexOf(base);
         const nextStart = starts[idx + 1];
         if (nextStart && dateStr < nextStart) return diff + 1;
         return (diff % len) + 1;
       } else {
-        // Project backwards from earliest start
         const diff = diffDays(dateStr, starts[0]);
         const rem = ((len - (diff % len)) % len);
         return rem + 1;
@@ -1315,8 +1337,15 @@
 
     function isCycleWindow(dayNum, len) {
       if (!dayNum) return false;
-      const L = Number(len) || 28;
+      const L = Number(len) || getCycleStats(activeData().cycle).effectiveLen;
       return dayNum <= 3 || dayNum >= L - 2;
+    }
+
+    function isDateInCycleWindow(dateStr) {
+      const cyc = activeData().cycle;
+      if (!cyc || !cyc.enabled || !cyc.starts || !cyc.starts.length) return false;
+      const cd = getCycleDay(dateStr);
+      return isCycleWindow(cd, getCycleStats(cyc).effectiveLen);
     }
 
     // ==================== EPISODE GROUPING & FAMILY CHAINS ====================
@@ -1525,6 +1554,7 @@
           note: existing.note || ''
         };
       } else {
+        const autoTrigs = (p === 'tanya' && isDateInCycleWindow(dateStr)) ? ['Дни цикла'] : [];
         formState = {
           date: dateStr,
           severity: 3,
@@ -1535,7 +1565,7 @@
           meds: [],
           abxNote: '',
           effect: '',
-          triggers: [],
+          triggers: autoTrigs,
           note: ''
         };
       }
@@ -1579,9 +1609,11 @@
       const cycCard = document.getElementById('cycleQuickCard');
       if (p === 'tanya' && data.cycle && data.cycle.enabled) {
         cycCard.hidden = false;
+        const st = getCycleStats(data.cycle);
         const cd = getCycleDay(formState.date);
+        const inWin = isCycleWindow(cd, st.effectiveLen);
         document.getElementById('cycleQuickInfo').textContent = cd
-          ? `${cd}-й день цикла${isCycleWindow(cd, data.cycle.length) ? ' (окно менструации / предменструальные дни)' : ''}`
+          ? `${cd}-й день из ~${st.effectiveLen}${inWin ? ' (окно ПМС/менструации)' : ''}${st.nextDate ? ' · след. ~' + fmtShort(st.nextDate) : ''}`
           : 'укажите дату начала в разделе «Врачу»';
       } else {
         cycCard.hidden = true;
@@ -1667,9 +1699,10 @@
       });
 
       // Triggers
+      const autoCycTag = (p === 'tanya' && isDateInCycleWindow(formState.date) && formState.triggers.includes('Дни цикла'));
       document.getElementById('trigWrap').innerHTML = cfg.triggers.map(tr =>
-        `<button type="button" class="chip chip-soft ${formState.triggers.includes(tr) ? 'active' : ''}" data-trig="${esc(tr)}">${esc(tr)}</button>`
-      ).join('');
+        `<button type="button" class="chip chip-soft ${formState.triggers.includes(tr) ? 'active' : ''}" data-trig="${esc(tr)}">${esc(tr)}${(tr === 'Дни цикла' && autoCycTag) ? ' 🩸' : ''}</button>`
+      ).join('') + (autoCycTag ? `<div style="width:100%;font-size:11.3px;color:#be185d;margin-top:4px;">«Дни цикла» отмечено автоматически по календарю цикла (можно снять нажатием).</div>` : '');
 
       // Note
       document.getElementById('fNote').value = formState.note;
@@ -1730,15 +1763,75 @@
       return addDays(todayStr(), -(Number(periodStr) - 1));
     }
 
+    function buildCyclePromptCardHtml(prof) {
+      if (prof !== 'tanya' || isDemo) return '';
+      if (store.cycle && (store.cycle.enabled || store.cycle.promptDismissed)) return '';
+      return `
+        <div class="card" id="cyclePromptCard" style="background:linear-gradient(135deg,#fdf2f8,#ffffff);border-color:#fbcfe8;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <h2 class="card-title" style="color:#9d174d;">🩸 Учитывать цикл для поиска связей?</h2>
+            <button type="button" class="install-close" id="cycPromptDismiss" aria-label="Скрыть">×</button>
+          </div>
+          <p class="card-sub" style="margin:0 0 10px;color:#831843;">
+            Укажите дату начала последних месячных один раз — дневник сам рассчитает дни цикла, подстроит среднюю длину по новым отметкам и проверит связь с головной болью, тошнотой и слабостью.
+          </p>
+          <div style="display:grid;grid-template-columns:1fr 96px;gap:8px;margin-bottom:9px;">
+            <div>
+              <div style="font-size:11.5px;color:#9d174d;font-weight:650;margin-bottom:3px;">1-й день последних месячных</div>
+              <input type="date" class="input" id="cycPromptDate" value="${todayStr()}" style="padding:8px 10px;font-size:14px;background:#fff;">
+            </div>
+            <div>
+              <div style="font-size:11.5px;color:#9d174d;font-weight:650;margin-bottom:3px;">Длина, дн.</div>
+              <input type="number" class="input" id="cycPromptLen" min="20" max="45" value="${store.cycle.length || 28}" style="padding:8px 10px;font-size:14px;background:#fff;">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm" id="cycPromptEnable" style="background:#be185d;color:#fff;flex:1;">Включить учёт цикла</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cycPromptSkip" style="border-color:#fbcfe8;color:#9d174d;">Не нужно</button>
+          </div>
+        </div>`;
+    }
+
+    function bindCyclePromptEvents(root) {
+      const en = root.querySelector('#cycPromptEnable');
+      const skip = root.querySelector('#cycPromptSkip');
+      const dis = root.querySelector('#cycPromptDismiss');
+      if (en) {
+        en.addEventListener('click', () => {
+          const d = root.querySelector('#cycPromptDate').value;
+          const len = Number(root.querySelector('#cycPromptLen').value) || 28;
+          store.cycle.enabled = true;
+          store.cycle.length = Math.max(20, Math.min(45, len));
+          if (d && !store.cycle.starts.includes(d)) {
+            store.cycle.starts.push(d);
+            store.cycle.starts.sort();
+          }
+          saveStore();
+          loadEntryIntoForm(formState.date);
+          renderPatterns();
+          showToast('Учёт цикла включён ✓');
+        });
+      }
+      const dismissFn = () => {
+        store.cycle.promptDismissed = true;
+        saveStore();
+        renderPatterns();
+      };
+      if (skip) skip.addEventListener('click', dismissFn);
+      if (dis) dis.addEventListener('click', dismissFn);
+    }
+
     function renderPatterns() {
       const p = activeProfile;
       if (p === 'family') return;
       const out = document.getElementById('patternsContent');
       const data = activeData();
       const allEntries = data.entries[p] || [];
+      const cycPromptHtml = buildCyclePromptCardHtml(p);
 
       if (!allEntries.length) {
         out.innerHTML = `
+          ${cycPromptHtml}
           <div class="card empty-state">
             <div class="empty-ico">📊</div>
             <h3>Здесь появятся закономерности</h3>
@@ -1748,6 +1841,7 @@
               <button type="button" class="btn btn-outline btn-sm" onclick="window._appToggleDemo(true)">✨ Посмотреть на примере</button>
             </div>
           </div>`;
+        bindCyclePromptEvents(out);
         return;
       }
 
@@ -1795,6 +1889,7 @@
       const hmDays = patternPeriod === '30' ? 42 : (patternPeriod === '90' ? 91 : (patternPeriod === '180' ? 182 : 364));
 
       out.innerHTML = `
+        ${cycPromptHtml}
         ${analgesicWarnHtml}
 
         <!-- KPI Summary -->
@@ -1861,7 +1956,7 @@
             <h2 class="card-title">Линза связей: что ходит вместе?</h2>
           </div>
           <p class="card-sub">Нажмите на симптом — увидите, какие другие симптомы, триггеры и лекарства чаще всего совпадают с ним в одни и те же дни.</p>
-          ${buildCorrelationLensHtml(entries)}
+          ${buildCorrelationLensHtml(p, entries)}
         </div>
 
         <!-- 4. Rhythms: Monthly / Day of Week / Cycle -->
@@ -1956,14 +2051,15 @@
 
       // 3. Cycle correlation for Tanya
       if (prof === 'tanya' && data.cycle && data.cycle.enabled && data.cycle.starts.length && entries.length >= 3) {
-        const inWin = entries.filter(e => isCycleWindow(getCycleDay(e.date), data.cycle.length));
+        const st = getCycleStats(data.cycle);
+        const inWin = entries.filter(e => isCycleWindow(getCycleDay(e.date), st.effectiveLen));
         const headInWin = inWin.filter(e => (e.cats || []).includes('head') || (e.syms || []).includes('Головная боль') || (e.syms || []).includes('Тошнота'));
         const ratio = inWin.length / entries.length;
         // Expected random window is ~6/28 = 21%
         if (inWin.length >= 2 && ratio >= 0.35) {
           res.push({
             icon: '🩸',
-            html: `<strong>Связь с циклом:</strong> <strong>${inWin.length} из ${entries.length} дн. (${Math.round(ratio * 100)}%)</strong> приходятся на окно вокруг начала менструации (26–3-й дни)${headInWin.length ? `, из них ${headInWin.length} — с головной болью или тошнотой` : ''}.`
+            html: `<strong>Связь с циклом:</strong> <strong>${inWin.length} из ${entries.length} дн. (${Math.round(ratio * 100)}%)</strong> приходятся на окно вокруг начала менструации (${st.effectiveLen - 2}–3-й дни)${headInWin.length ? `, из них ${headInWin.length} — с головной болью или тошнотой` : ''}.`
           });
         }
       }
@@ -1987,9 +2083,13 @@
         });
       }
 
-      // 5. Top trigger
+      // 5. Top trigger (auto-includes 'Дни цикла' for Tanya when date falls in cycle window)
       const trigCnt = {};
-      entries.forEach(e => (e.triggers || []).forEach(tr => { trigCnt[tr] = (trigCnt[tr] || 0) + 1; }));
+      entries.forEach(e => {
+        const set = new Set(e.triggers || []);
+        if (prof === 'tanya' && isDateInCycleWindow(e.date)) set.add('Дни цикла');
+        set.forEach(tr => { trigCnt[tr] = (trigCnt[tr] || 0) + 1; });
+      });
       const topTrig = Object.entries(trigCnt).sort((a, b) => b[1] - a[1])[0];
       if (topTrig && topTrig[1] >= 2) {
         res.push({
@@ -2051,13 +2151,14 @@
 
       const data = activeData();
       const showCycle = prof === 'tanya' && data.cycle && data.cycle.enabled;
+      const effLen = showCycle ? getCycleStats(data.cycle).effectiveLen : 28;
 
       const colsHtml = cols.map(col => {
         const cells = col.week.map(cell => {
           if (cell.isFuture) return `<span class="hm-cell future"></span>`;
           const e = cell.entry;
           const cycDay = showCycle ? getCycleDay(cell.ds) : null;
-          const inCyc = showCycle && isCycleWindow(cycDay, data.cycle.length);
+          const inCyc = showCycle && isCycleWindow(cycDay, effLen);
 
           let style = '';
           let dimmed = false;
@@ -2118,7 +2219,7 @@
       return `rgba(${r},${g},${b},${a})`;
     }
 
-    function buildCorrelationLensHtml(entries) {
+    function buildCorrelationLensHtml(prof, entries) {
       const symCnt = {};
       entries.forEach(e => (e.syms || []).forEach(s => { symCnt[s] = (symCnt[s] || 0) + 1; }));
       const rankedSyms = Object.entries(symCnt).sort((a, b) => b[1] - a[1]);
@@ -2133,7 +2234,9 @@
       const coSyms = {}, coTrigs = {}, coMeds = {};
       focusEntries.forEach(e => {
         (e.syms || []).forEach(s => { if (s !== selectedCorrSym) coSyms[s] = (coSyms[s] || 0) + 1; });
-        (e.triggers || []).forEach(tr => { coTrigs[tr] = (coTrigs[tr] || 0) + 1; });
+        const trSet = new Set(e.triggers || []);
+        if (prof === 'tanya' && isDateInCycleWindow(e.date)) trSet.add('Дни цикла');
+        trSet.forEach(tr => { coTrigs[tr] = (coTrigs[tr] || 0) + 1; });
         (e.meds || []).forEach(m => {
           if (!coMeds[m]) coMeds[m] = { n: 0, yes: 0 };
           coMeds[m].n++;
@@ -2264,7 +2367,8 @@
           Включите учёт менструального цикла в разделе <strong>«Врачу»</strong>, чтобы увидеть, на какие дни цикла приходятся головные боли, тошнота и упадок сил.
         </div>`;
       }
-      const L = Number(data.cycle.length) || 28;
+      const st = getCycleStats(data.cycle);
+      const L = st.effectiveLen;
       const W = 360, H = 148, padL = 16, padR = 16, padB = 26, padT = 18;
       const step = (W - padL - padR) / L;
 
@@ -2308,7 +2412,7 @@
         ${dots}
         ${ticks}
       </svg></div>
-      <div style="font-size:11.2px;color:var(--muted);margin-top:4px;">ПМС — предменструальный синдром (последние 3 дня перед циклом). Каждая цветная точка — день недомогания.</div>`;
+      <div style="font-size:11.2px;color:var(--muted);margin-top:4px;">ПМС — предменструальный синдром (последние 3 дня перед циклом). Длина шкалы: ${L} дн.${st.isAuto ? ' (рассчитано автоматически по отметкам)' : ''}. Каждая цветная точка — день недомогания.</div>`;
     }
 
     function buildEpisodeWavesHtml(prof, episodes) {
@@ -2391,6 +2495,7 @@
     }
 
     function bindPatternEvents(root, prof, entries) {
+      bindCyclePromptEvents(root);
       // Heatmap filters
       root.querySelectorAll('#hmFilterChips .chip').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -2765,6 +2870,15 @@
         document.getElementById('cycEnabled').checked = !!store.cycle.enabled;
         document.getElementById('cycSettingsBody').hidden = !store.cycle.enabled;
         document.getElementById('cycLenInp').value = store.cycle.length || 28;
+        const st = getCycleStats(store.cycle);
+        const autoInfoEl = document.getElementById('cycAutoInfo');
+        if (st.isAuto) {
+          autoInfoEl.textContent = `Авто-средняя длина по ${plural(st.intervalsCount, 'интервалу', 'интервалам', 'интервалам')}: ${numRu(st.avgExact)} дн. (используется ${st.effectiveLen} дн.)${st.nextDate ? ' · прогноз следующего начала: ' + fmtDMY(st.nextDate) : ''}.`;
+        } else if (st.starts.length === 1 && st.nextDate) {
+          autoInfoEl.textContent = `Используется заданная длина ${st.manual} дн. · прогноз следующего начала: ${fmtDMY(st.nextDate)}. После 2-й отметки длина начнёт подстраиваться автоматически.`;
+        } else {
+          autoInfoEl.textContent = 'Укажите дату 1-го дня последних месячных, чтобы включить автоматический расчёт.';
+        }
         document.getElementById('cycDatesList').innerHTML = (store.cycle.starts || []).slice().sort().reverse().map(d =>
           `<span class="chip chip-soft">${fmtDMY(d)} <button type="button" data-delcyc="${d}" style="border:0;background:none;color:var(--muted);cursor:pointer;padding:0 2px;font-weight:700;">×</button></span>`
         ).join('');
@@ -3123,8 +3237,10 @@
           store.cycle.starts.sort();
           saveStore();
         }
+        if (!formState.triggers.includes('Дни цикла')) formState.triggers.push('Дни цикла');
         renderForm(!!store.entries.tanya.find(e => e.date === formState.date));
-        showToast(`Отмечен 1-й день цикла: ${fmtDMY(d)}`);
+        const st = getCycleStats(store.cycle);
+        showToast(st.isAuto ? `Отмечен 1-й день (${fmtDMY(d)}) · средняя длина: ${numRu(st.avgExact)} дн.` : `Отмечен 1-й день цикла: ${fmtDMY(d)}`);
       });
 
       // Severity
