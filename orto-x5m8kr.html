@@ -92,6 +92,52 @@ table.res td.hit{color:var(--warn); font-weight:600;}
   table.ms th,table.res th{font-size:10.8px; padding-left:2px; padding-right:2px;}
   table.ms td:first-child{font-size:12.5px;}
 }
+.ms-head{display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;}
+.ms-head h2{margin:0;}
+.tmr-opts{display:flex; align-items:center; gap:6px;}
+.tchip{font-size:11.5px; padding:4px 9px; border-radius:20px; border:1px solid var(--line); background:rgba(255,255,255,0.04); color:var(--muted);}
+.tchip.on{border-color:rgba(79,224,255,0.45); background:rgba(79,224,255,0.12); color:var(--ink);}
+.twake{font-size:11px; color:var(--ok); display:none;}
+.twake.on{display:inline;}
+.tmr{background:rgba(255,255,255,0.03); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:12px;}
+.tmr-modes{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:10px;}
+.tmr-modes button{padding:8px 6px; border-radius:10px; border:1px solid var(--line); background:rgba(255,255,255,0.03); color:var(--muted); font-size:12.5px; font-weight:500;}
+.tmr-modes button.on{border-color:rgba(79,224,255,0.55); background:rgba(79,224,255,0.13); color:var(--ink);}
+.tmr-top{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;}
+.tmr-clock{font-size:36px; font-weight:700; line-height:1; letter-spacing:-0.02em; color:var(--ink); font-variant-numeric:tabular-nums;}
+.tmr-clock.pre{color:var(--amber);}
+.tmr-clock.hit{color:var(--ok);}
+.tmr-ctrls{display:flex; gap:6px; flex-wrap:wrap; flex:1; justify-content:flex-end;}
+.tmr-ctrls button{padding:9px 12px; border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,0.06); color:var(--ink); font-size:13.5px; font-weight:500; min-height:40px;}
+.tmr-ctrls button.pri{border:0; background:linear-gradient(120deg,var(--acc),var(--acc2)); color:#08080D; font-weight:600;}
+.tmr-ctrls button.go{border-color:rgba(107,227,164,0.5); background:rgba(107,227,164,0.14); color:var(--ok); font-weight:600;}
+.tmr-track{height:5px; border-radius:4px; background:rgba(255,255,255,0.08); overflow:hidden; margin:10px 0 8px;}
+.tmr-fill{height:100%; width:0%; background:linear-gradient(90deg,var(--acc),var(--acc2)); transition:width 0.25s linear;}
+.tmr-fill.pre{background:var(--amber);}
+.tmr-fill.hit{background:var(--ok);}
+.tmr-marks{display:flex; gap:6px; flex-wrap:wrap; margin-bottom:7px;}
+.tmark{font-size:11.5px; padding:3px 9px; border-radius:20px; border:1px solid var(--line); background:rgba(255,255,255,0.03); color:var(--muted);}
+.tmark.pre{border-color:rgba(255,197,107,0.55); background:rgba(255,197,107,0.14); color:var(--amber);}
+.tmark.hit{border-color:rgba(79,224,255,0.55); background:rgba(79,224,255,0.15); color:var(--acc); font-weight:600;}
+.tmark.done{border-color:rgba(107,227,164,0.5); background:rgba(107,227,164,0.12); color:var(--ok);}
+.tmr-hint{font-size:12.5px; color:var(--muted); line-height:1.4;}
+.tmr-hint.pre{color:var(--amber); font-weight:500;}
+.tmr-hint.hit{color:var(--ok); font-weight:500;}
+table.ms tr.t-now td{background:rgba(79,224,255,0.09);}
+table.ms tr.t-now td:first-child{box-shadow:inset 3px 0 0 var(--acc); padding-left:7px; border-radius:8px 0 0 8px;}
+table.ms tr.t-now td:last-child{border-radius:0 8px 8px 0;}
+table.ms tr.t-pre td{background:rgba(255,197,107,0.08);}
+table.ms tr.t-pre td:first-child{box-shadow:inset 3px 0 0 var(--amber); padding-left:7px; border-radius:8px 0 0 8px;}
+table.ms tr.t-pre td:last-child{border-radius:0 8px 8px 0;}
+.tbar{display:none; align-items:center; justify-content:space-between; gap:8px; padding:8px 12px; margin:8px 0 2px; border-radius:13px; border:1px solid rgba(79,224,255,0.35); background:rgba(79,224,255,0.08); font-size:13px; color:var(--ink);}
+.tbar.on{display:flex;}
+.tbar-l{display:flex; align-items:center; gap:8px; min-width:0;}
+.tdot{width:8px; height:8px; border-radius:50%; background:var(--acc); flex:0 0 8px; animation:tpulse 1.2s ease-in-out infinite;}
+.tdot.pre{background:var(--amber);}
+.tdot.hit{background:var(--ok); animation:none;}
+@keyframes tpulse{0%,100%{opacity:1;}50%{opacity:0.25;}}
+.tbar b{font-variant-numeric:tabular-nums;}
+.tbar button{padding:5px 10px; border-radius:9px; border:1px solid var(--line); background:rgba(255,255,255,0.08); color:var(--ink); font-size:12px; white-space:nowrap;}
 .thr{font-size:13px;} .thr td{padding:5px 4px; border-top:1px solid var(--line); vertical-align:top;} .thr td:first-child{color:var(--ink); width:42%;}
 .dpre{overflow-x:auto;}
 table.dia{width:100%; border-collapse:collapse; font-size:12px; color:var(--body);}
@@ -121,6 +167,10 @@ table.dia td.d{white-space:nowrap; color:var(--ink);}
 <div class="app">
   <header><h1>Ортостатическая проба</h1><span>автор — В.&nbsp;Дорогов</span></header>
   <div class="crumbs" id="crumbs"></div>
+  <div class="tbar" id="tbar">
+    <div class="tbar-l"><span class="tdot" id="tdot"></span><span id="tbarText"></span></div>
+    <button type="button" id="tbarGo">К пробе</button>
+  </div>
 
 <section id="s1" class="on">
   <div class="card">
@@ -135,14 +185,37 @@ table.dia td.d{white-space:nowrap; color:var(--ink);}
     <h2>Как измерять</h2>
     <p class="muted">Пациент лежит не менее 5 минут, рука на уровне сердца. Измерить давление и пульс лёжа, затем пациент встаёт — измерить на 1-й и 3-й минуте стояния. При подозрении на отсроченную гипотензию или синдром постуральной тахикардии продолжить стояние до 10 минут.</p>
   </div>
-  <div class="card">
-    <h2>Измерения</h2>
+  <div class="card" id="measCard">
+    <div class="ms-head">
+      <h2>Измерения</h2>
+      <div class="tmr-opts">
+        <span class="twake" id="twake">экран не гаснет</span>
+        <button type="button" class="tchip on" id="tSound">Звук: вкл</button>
+      </div>
+    </div>
+    <div class="tmr" id="tmrBox">
+      <div class="tmr-modes">
+        <button type="button" id="tmLie" class="on">Лёжа · 5 мин</button>
+        <button type="button" id="tmStand">Стоя · 1 / 3 / 10 мин</button>
+      </div>
+      <div class="tmr-top">
+        <div class="tmr-clock" id="tClock">05:00</div>
+        <div class="tmr-ctrls">
+          <button type="button" class="pri" id="tMain">Старт</button>
+          <button type="button" class="go" id="tNext" style="display:none">Встал →</button>
+          <button type="button" id="tReset">Сброс</button>
+        </div>
+      </div>
+      <div class="tmr-track"><div class="tmr-fill" id="tFill"></div></div>
+      <div class="tmr-marks" id="tMarks"></div>
+      <div class="tmr-hint" id="tHint">Запустите 5 мин лёжа или сразу «Стоя», если пациент уже лежал. Сигнал прозвучит за 15 с до каждой точки (время на тонометр) и ровно на вехе.</div>
+    </div>
     <table class="ms">
       <tr><th></th><th>Систо&shy;личе&shy;ское</th><th>Диасто&shy;личе&shy;ское</th><th>Пульс</th></tr>
-      <tr><td>Лёжа<small>после 5 мин</small></td><td><input type="number" inputmode="numeric" id="s0"></td><td><input type="number" inputmode="numeric" id="d0"></td><td><input type="number" inputmode="numeric" id="h0"></td></tr>
-      <tr><td>Стоя<small>1-я минута</small></td><td><input type="number" inputmode="numeric" id="s1v"></td><td><input type="number" inputmode="numeric" id="d1v"></td><td><input type="number" inputmode="numeric" id="h1v"></td></tr>
-      <tr><td>Стоя<small>3-я минута</small></td><td><input type="number" inputmode="numeric" id="s3v"></td><td><input type="number" inputmode="numeric" id="d3v"></td><td><input type="number" inputmode="numeric" id="h3v"></td></tr>
-      <tr><td>Стоя<small>10-я минута, если нужна</small></td><td><input type="number" inputmode="numeric" id="s10"></td><td><input type="number" inputmode="numeric" id="d10"></td><td><input type="number" inputmode="numeric" id="h10"></td></tr>
+      <tr id="r0"><td>Лёжа<small>после 5 мин</small></td><td><input type="number" inputmode="numeric" id="s0"></td><td><input type="number" inputmode="numeric" id="d0"></td><td><input type="number" inputmode="numeric" id="h0"></td></tr>
+      <tr id="r1"><td>Стоя<small>1-я минута</small></td><td><input type="number" inputmode="numeric" id="s1v"></td><td><input type="number" inputmode="numeric" id="d1v"></td><td><input type="number" inputmode="numeric" id="h1v"></td></tr>
+      <tr id="r3"><td>Стоя<small>3-я минута</small></td><td><input type="number" inputmode="numeric" id="s3v"></td><td><input type="number" inputmode="numeric" id="d3v"></td><td><input type="number" inputmode="numeric" id="h3v"></td></tr>
+      <tr id="r10"><td>Стоя<small>10-я минута, если нужна</small></td><td><input type="number" inputmode="numeric" id="s10"></td><td><input type="number" inputmode="numeric" id="d10"></td><td><input type="number" inputmode="numeric" id="h10"></td></tr>
     </table>
     <p class="muted">Давление — в мм рт. ст., пульс — в ударах в минуту.</p>
   </div>
@@ -486,6 +559,7 @@ function render(){const r=state();
   $('txcard').style.display=tHtml?'':'none';
   $('sum').textContent=summary(r);
   $('dprev').innerHTML=diaryHtml(false);
+  if(typeof renderTimer==='function') renderTimer();
 }
 $('print').onclick=()=>{$('printArea').innerHTML=diaryHtml(true);window.print()};
 const MK='orto-mail';try{$('mail').value=localStorage.getItem(MK)||'dorogovvn2@zdrav.mos.ru'}catch(e){$('mail').value='dorogovvn2@zdrav.mos.ru'}
@@ -493,7 +567,252 @@ $('mail').addEventListener('change',()=>{try{localStorage.setItem(MK,$('mail').v
 $('send').onclick=()=>{const to=$('mail').value.trim();if(!to){$('mail').focus();return}const t=v('tag'),sub='Ортостатическая проба'+(t?' — '+t:'')+' — '+new Date().toLocaleDateString('ru-RU');
   location.href='mailto:'+encodeURIComponent(to).replace('%40','@')+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent($('sum').textContent.replace(/\n/g,'\r\n'))};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('sum').textContent);$('copy').textContent='Скопировано'}catch(e){$('copy').textContent='Не удалось — выделите текст'}setTimeout(()=>$('copy').textContent='Скопировать',1800)};
-$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{if(i.id==='mail')return;if(i.type==='checkbox')i.checked=false;else i.value=''});document.querySelectorAll('select').forEach(s=>{s.selectedIndex=s.id==='ddays'?1:0});show('s1')};
+$('reset').onclick=()=>{document.querySelectorAll('input').forEach(i=>{if(i.id==='mail')return;if(i.type==='checkbox')i.checked=false;else i.value=''});document.querySelectorAll('select').forEach(s=>{s.selectedIndex=s.id==='ddays'?1:0});resetTimer('lie');show('s1')};
+
+// ---------- таймер пробы (точный от Date.now(), звук Web Audio и удержание экрана) ----------
+const LIE_SEC=300;
+const SK='orto-sound';
+let tMode='lie', tRun=false, tStart=0, tAcc=0, tInt=null, tLieDone=false;
+let tFired=new Set(), tAudio=null, tWake=null;
+let tSound=true;
+try{const sv=localStorage.getItem(SK); if(sv==='0') tSound=false;}catch(e){}
+
+function fmtT(sec){
+  const s=Math.max(0,Math.floor(sec));
+  const m=Math.floor(s/60), r=s%60;
+  return (m<10?'0':'')+m+':'+(r<10?'0':'')+r;
+}
+function elapsedSec(){ return (tAcc+(tRun?(Date.now()-tStart):0))/1000; }
+
+function unlockAudio(){
+  if(!tSound) return;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC) return;
+    if(!tAudio) tAudio=new AC();
+    if(tAudio.state==='suspended') tAudio.resume();
+  }catch(e){}
+}
+function beep(kind){
+  if(navigator.vibrate){
+    try{ navigator.vibrate(kind==='hit'?[130,70,130]:[60,50,60]); }catch(e){}
+  }
+  if(!tSound) return;
+  try{
+    unlockAudio();
+    if(!tAudio) return;
+    const notes=kind==='hit'?[[740,0,0.13],[880,0.16,0.13],[1046,0.32,0.22]]:[[660,0,0.09],[660,0.14,0.09]];
+    const now=tAudio.currentTime;
+    notes.forEach(([freq,off,dur])=>{
+      const o=tAudio.createOscillator(), g=tAudio.createGain();
+      o.type='sine'; o.frequency.setValueAtTime(freq,now+off);
+      g.gain.setValueAtTime(0.0001,now+off);
+      g.gain.exponentialRampToValueAtTime(0.22,now+off+0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001,now+off+dur);
+      o.connect(g); g.connect(tAudio.destination);
+      o.start(now+off); o.stop(now+off+dur+0.02);
+    });
+  }catch(e){}
+}
+
+async function lockScreen(){
+  if(!('wakeLock' in navigator)||tWake) return;
+  try{
+    tWake=await navigator.wakeLock.request('screen');
+    $('twake').classList.add('on');
+    tWake.addEventListener('release',()=>{tWake=null;$('twake').classList.remove('on');});
+  }catch(e){}
+}
+function releaseScreen(){
+  if(tWake){ try{tWake.release();}catch(e){} tWake=null; }
+  $('twake').classList.remove('on');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'&&tRun){ lockScreen(); tickTimer(); }
+});
+
+function fireOnce(key,kind,stale){
+  if(tFired.has(key)) return;
+  tFired.add(key);
+  if(!stale) beep(kind);
+}
+
+function setRowHighlight(rowId,cls){
+  ['r0','r1','r3','r10'].forEach(id=>{
+    const el=$(id); if(!el) return;
+    el.classList.remove('t-now','t-pre');
+    if(id===rowId&&cls) el.classList.add(cls);
+  });
+}
+
+function renderTimer(){
+  const sec=elapsedSec();
+  const sBtn=$('tSound');
+  sBtn.textContent=tSound?'Звук: вкл':'Звук: выкл';
+  sBtn.classList.toggle('on',tSound);
+  $('tmLie').classList.toggle('on',tMode==='lie');
+  $('tmStand').classList.toggle('on',tMode==='stand');
+
+  const clk=$('tClock'), fill=$('tFill'), hint=$('tHint'), main=$('tMain'), nxt=$('tNext'), marks=$('tMarks');
+  clk.classList.remove('pre','hit');
+  fill.classList.remove('pre','hit');
+  hint.classList.remove('pre','hit');
+
+  const has0=ok(v('s0'),v('d0')), has1=ok(v('s1v'),v('d1v')), has3=ok(v('s3v'),v('d3v')), has10=ok(v('s10'),v('d10'));
+  let barTxt='', barState='';
+
+  if(tMode==='lie'){
+    const rem=Math.max(0,LIE_SEC-sec);
+    const pct=Math.min(100,(sec/LIE_SEC)*100);
+    clk.textContent=fmtT(Math.ceil(rem));
+    fill.style.width=pct.toFixed(1)+'%';
+
+    if(tLieDone||rem<=0){
+      clk.textContent='00:00'; clk.classList.add('hit'); fill.classList.add('hit'); hint.classList.add('hit');
+      main.textContent='Пациент встал →';
+      nxt.style.display='none';
+      hint.textContent='5 минут покоя прошли — измерьте давление и пульс лёжа, затем нажмите «Пациент встал →».';
+      marks.innerHTML=`<span class="tmark ${has0?'done':'hit'}">5 мин лёжа${has0?' ✓':''}</span>`;
+      setRowHighlight('r0','t-now');
+      barTxt='Лёжа 5:00 готово · измерьте лёжа'; barState='hit';
+    } else if(tRun||tAcc>0){
+      const isPre=rem<=15;
+      if(isPre){ clk.classList.add('pre'); fill.classList.add('pre'); hint.classList.add('pre'); }
+      main.textContent=tRun?'Пауза':'Продолжить';
+      nxt.style.display='';
+      nxt.textContent='Встал →';
+      hint.textContent=isPre?'Через '+Math.ceil(rem)+' с — 5 минут покоя: подготовьте тонометр для измерения лёжа.'
+        :(tRun?'Пациент лежит спокойно, рука на уровне сердца. Сигнал прозвучит за 15 с и ровно в 5:00.':'Таймер на паузе.');
+      marks.innerHTML=`<span class="tmark ${has0?'done':isPre?'pre':''}">5 мин лёжа${has0?' ✓':''}</span>`;
+      setRowHighlight(isPre?'r0':null,isPre?'t-pre':null);
+      barTxt='Лёжа · осталось '+fmtT(Math.ceil(rem)); barState=isPre?'pre':'';
+    } else {
+      main.textContent='Старт';
+      nxt.style.display='';
+      nxt.textContent='Встал →';
+      hint.textContent='Запустите 5 мин лёжа или сразу «Встал →», если пациент уже лежал 5 минут. Сигнал — за 15 с до точки (время на тонометр) и на вехе.';
+      marks.innerHTML=`<span class="tmark ${has0?'done':''}">5 мин лёжа${has0?' ✓':''}</span>`;
+      setRowHighlight(null,null);
+    }
+  } else {
+    clk.textContent=fmtT(sec);
+    const pct=Math.min(100,(sec/600)*100);
+    fill.style.width=pct.toFixed(1)+'%';
+    main.textContent=tRun?'Пауза':(tAcc>0?'Продолжить':'Старт');
+    nxt.style.display='none';
+
+    const mState=(target,has)=>{
+      if(has) return 'done';
+      if(sec>=target) return 'hit';
+      if(sec>=target-15&&(tRun||tAcc>0)) return 'pre';
+      return '';
+    };
+    marks.innerHTML=[
+      `<span class="tmark ${mState(60,has1)}">1 мин${has1?' ✓':''}</span>`,
+      `<span class="tmark ${mState(180,has3)}">3 мин${has3?' ✓':''}</span>`,
+      `<span class="tmark ${mState(600,has10)}">10 мин${has10?' ✓':''}</span>`
+    ].join('');
+
+    let rId=null, rCls=null;
+    if(!tRun&&tAcc===0){
+      hint.textContent='Нажмите «Старт», когда пациент встанет. Сигнал за 15 с (запуск тонометра) и ровно на 1-й, 3-й и 10-й минуте.';
+    } else if(sec>=45&&sec<60){
+      clk.classList.add('pre'); fill.classList.add('pre'); hint.classList.add('pre');
+      hint.textContent='Через '+Math.ceil(60-sec)+' с — 1-я минута: запускайте тонометр!';
+      rId='r1'; rCls='t-pre'; barState='pre';
+    } else if(sec>=60&&sec<95){
+      clk.classList.add('hit'); fill.classList.add('hit'); hint.classList.add('hit');
+      hint.textContent='1-я минута! Запишите давление и пульс (следующая точка — 3-я минута).';
+      rId='r1'; rCls='t-now'; barState='hit';
+    } else if(sec>=165&&sec<180){
+      clk.classList.add('pre'); fill.classList.add('pre'); hint.classList.add('pre');
+      hint.textContent='Через '+Math.ceil(180-sec)+' с — 3-я минута: запускайте тонометр!';
+      rId='r3'; rCls='t-pre'; barState='pre';
+    } else if(sec>=180&&sec<215){
+      clk.classList.add('hit'); fill.classList.add('hit'); hint.classList.add('hit');
+      hint.textContent='3-я минута! Запишите показатели. Можно открыть «Итог» или продолжить до 10 мин.';
+      rId='r3'; rCls='t-now'; barState='hit';
+    } else if(sec>=585&&sec<600){
+      clk.classList.add('pre'); fill.classList.add('pre'); hint.classList.add('pre');
+      hint.textContent='Через '+Math.ceil(600-sec)+' с — 10-я минута: запускайте тонометр!';
+      rId='r10'; rCls='t-pre'; barState='pre';
+    } else if(sec>=600){
+      clk.classList.add('hit'); fill.classList.add('hit'); hint.classList.add('hit');
+      hint.textContent='10-я минута достигнута! Запишите показатели и откройте «Итог».';
+      rId='r10'; rCls='t-now'; barState='hit';
+    } else {
+      const nextT=sec<60?'1-я минута (01:00)':sec<180?'3-я минута (03:00)':'10-я минута (10:00)';
+      hint.textContent=tRun?('Идёт отсчёт стоя. Следующая точка — '+nextT+'.'):'Таймер на паузе.';
+    }
+    setRowHighlight(rId,rCls);
+    if(tRun||tAcc>0){
+      const nextLbl=sec<60?'до 1 мин':sec<180?'до 3 мин':sec<600?'до 10 мин':'10+ мин';
+      barTxt='Стоя '+fmtT(sec)+' · '+nextLbl;
+    }
+  }
+
+  // Мини-плашка видна на других вкладках, если таймер запущен или 5 мин лёжа готовы
+  const showBar=(cur!=='s1')&&(tRun||tLieDone);
+  $('tbar').classList.toggle('on',showBar);
+  if(showBar){
+    $('tbarText').innerHTML=`<b>${barTxt}</b>`;
+    const d=$('tdot'); d.className='tdot'+(barState?' '+barState:'');
+  }
+}
+
+function tickTimer(){
+  if(!tRun){ renderTimer(); return; }
+  const sec=elapsedSec();
+  if(tMode==='lie'){
+    if(sec>=LIE_SEC-15&&sec<LIE_SEC) fireOnce('lie-pre','pre',false);
+    if(sec>=LIE_SEC){
+      tFired.add('lie-pre');
+      fireOnce('lie-hit','hit',sec-LIE_SEC>30);
+      tRun=false; tAcc=LIE_SEC*1000; tLieDone=true;
+      clearInterval(tInt); tInt=null; releaseScreen();
+    }
+  } else {
+    [[45,'s1-pre','pre',60],[60,'s1-hit','hit',90],[165,'s3-pre','pre',180],[180,'s3-hit','hit',210],[585,'s10-pre','pre',600],[600,'s10-hit','hit',630]].forEach(([t,k,kind,staleAfter])=>{
+      if(sec>=t) fireOnce(k,kind,sec>=staleAfter);
+    });
+  }
+  renderTimer();
+}
+
+function startTimer(){
+  unlockAudio();
+  if(tMode==='lie'&&tLieDone){ switchTimerMode('stand',true); return; }
+  if(tRun) return;
+  tRun=true; tStart=Date.now();
+  lockScreen();
+  if(!tInt) tInt=setInterval(tickTimer,250);
+  tickTimer();
+}
+function pauseTimer(){
+  if(!tRun) return;
+  tAcc+=Date.now()-tStart; tRun=false;
+  clearInterval(tInt); tInt=null; releaseScreen();
+  renderTimer();
+}
+function resetTimer(mode){
+  tRun=false; tAcc=0; tLieDone=false; tFired.clear();
+  if(mode) tMode=mode;
+  clearInterval(tInt); tInt=null; releaseScreen();
+  renderTimer();
+}
+function switchTimerMode(mode,autoStart){
+  resetTimer(mode);
+  if(autoStart) startTimer();
+}
+
+$('tmLie').onclick=()=>{ if(tMode==='lie') return; switchTimerMode('lie',false); };
+$('tmStand').onclick=()=>{ if(tMode==='stand') return; switchTimerMode('stand',false); };
+$('tMain').onclick=()=>{ if(tMode==='lie'&&tLieDone) switchTimerMode('stand',true); else if(tRun) pauseTimer(); else startTimer(); };
+$('tNext').onclick=()=>switchTimerMode('stand',true);
+$('tReset').onclick=()=>resetTimer(tMode);
+$('tSound').onclick=()=>{ tSound=!tSound; try{localStorage.setItem(SK,tSound?'1':'0');}catch(e){} if(tSound){ unlockAudio(); beep('pre'); } renderTimer(); };
+$('tbarGo').onclick=()=>{ show('s1'); const mc=$('measCard'); if(mc) mc.scrollIntoView({behavior:'smooth',block:'start'}); };
+
 show('s1');
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) navigator.serviceWorker.register('/orto-x5m8kr-sw.js',{scope:'/orto-x5m8kr'}).catch(()=>{});
 </script>
